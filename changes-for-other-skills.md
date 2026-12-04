@@ -13,11 +13,11 @@ Every path or personal name a skill uses comes from a setting with a documented 
 ## solution-planner (stays generic)
 
 1. **Independent attention rater.** Step 9: a subagent that didn't write the plan rates `high`/`low` and flags lines, instead of the planner rating its own work.
-2. **Optional reviewer profile input.** The rater takes a reviewer folder (`profile.md`, `calibration.jsonl`) if given, scores impact × uncertainty × reviewer leverage, and adds a `route` to items outside the reviewer's specialties. Without a profile it behaves as today.
+2. **Reviewer profile input and scoring.** Now listed in the attention-rater skill's `docs/integration.md`.
 3. **Presentation format:** a `route` field on rated items (`reviewer`, or `specialist:<area>`), and the policy/mechanism split for routed security items.
-4. **Review page:** a one-tap worth-it/waste verdict per reviewed item, and recording when a `low` item is reviewed or a `high` one skipped. Both land in `review/answers.yaml`; the planner appends them to `calibration.jsonl` when it applies answers.
+4. **Review page:** the level pill, factor popup and corrections. Now listed in the attention-rater skill's `docs/integration.md`.
 5. **Revising a plan:** when a finding traces to an item rated below `high`, append a miss to the calibration log.
-6. **Specialist verdicts:** somewhere the page shows a specialist agent's verdict on a routed item (probably as an answer from a named non-human reviewer in `review/answers.yaml`).
+6. **Specialist verdicts.** Now listed in the attention-rater skill's `docs/integration.md`.
 
 ## solution-planner: per-component slices
 

@@ -181,7 +181,7 @@ The attention rater decides what a person reviews. It's its own skill, `attentio
 
 Your part:
 
-- **Misses reach someone who logs them.** A miss is an acceptance failure, finding or bug traced to an item rated below Review. The plan-side thread that traces it writes the entry: acceptance for failures, the planner for findings and bugs. You make sure each failure or finding reaches one of them.
+- **Misses reach someone who logs them.** A miss is an acceptance failure, finding or bug traced to an item rated below Review. The plan-side thread that traces it writes the entry: acceptance for failures, the planner for findings and bugs. You make sure each failure or finding reaches one of them. To log one, the thread runs `node <attention-rater>/scripts/calibration-log.mjs miss --reviewers-root <root> --reviewer <name> --scope <solution-or-package> --skill <skill> --item <ref> --level <maybe|skip> --source <acceptance|finding|bug> --what "<one line, no case text>"`. It does this when the item was rated Maybe or Skip in that folder's `review/attention.json`.
 - **Specialist review:** when the rater sends items to a specialist named in the profile, start a plan-side thread on the solution folder for that area. It reviews those items, cases included, and records its decisions where the planner reads them. It doesn't approve anything on the person's behalf. The policy and usability half of an item still goes to the person. What the specialist can't decide goes back to the person as a note.
 
 ### Keeping review from blocking
