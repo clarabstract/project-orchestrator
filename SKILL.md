@@ -173,26 +173,16 @@ Its package will live at `<packages>\spec-reviewer\`. Its design is the `spec-re
 
 ## Review attention
 
-The planner's attention rater, an independent subagent inside solution-planner, decides what a person reviews. It rates for a named reviewer, not for reviewers in general. You pass it the reviewer's folder.
+The attention rater decides what a person reviews. It's its own skill, `attention-rater` (`<skills>\attention-rater\`), and its design is in that skill's `docs/design.md`. The planner runs it as an independent subagent. So will spec-component, once it can. It rates for a named reviewer, not for reviewers in general, so you pass the thread that runs it the reviewer's folder.
 
-**Profile** (`<reviewers>\<reviewer>\profile.md`): the reviewer's specialties, and where items outside them go. The skill holds no one's specialties; they live only in the profile.
+**Profile** (`<reviewers>\<reviewer>\profile.md`): the reviewer's specialties, and the specialists who take items in other areas. The skill holds no one's specialties; they live only in the profile.
 
-**Scoring:** impact × the agent's uncertainty × the reviewer's leverage on that item.
+**Calibration log** (`<reviewers>\<reviewer>\calibration.jsonl`): the reviewer's corrections and the misses. The rating rule, the levels, corrections and the log format are all in the design doc, not here. Entries name items by reference and never quote case text.
 
-- Functionality, usability and product design questions always go to the person, whatever their specialties.
-- Specialty raises leverage. It doesn't make trivial items worth a look: no trivial UI just because it's React.
-- A high-impact item outside the reviewer's specialties is never dropped. It's routed elsewhere: to a specialist agent now, to a named human specialist in corporate use. The profile says which.
-- The policy half of such an item still goes to the person. For security, who may see or do what is a product decision. Whether the mechanism enforces it goes to the specialist.
+Your part:
 
-**Specialist review:** for each area the rater routes items to, start a plan-side thread on the solution folder that reviews those items, cases included, and records its verdicts where the planner reads them. It doesn't approve anything on the person's behalf. Disagreements and anything it can't settle go back to the person as a note.
-
-**Calibration log** (`<reviewers>\<reviewer>\calibration.jsonl`, append-only, one JSON object per line, read by every rater run). Entries name items by reference and never quote case text, so the folder stays safe for any plan-side thread.
-
-1. **Verdict:** worth it or waste, one tap per item the person reviewed on the review page.
-2. **Miss:** an acceptance failure, finding or bug traced to an item rated below `high`. The plan-side thread that traces it writes the entry: acceptance for failures, the planner for findings and bugs. You make sure each failure or finding reaches one of them.
-3. **Override:** the person reviewed an item rated `low`, or skipped one rated `high`.
-
-Each entry has: date, solution, item reference, the rating and route given, the kind (verdict, miss or override), the outcome, and a one-line reason where there is one.
+- **Misses reach someone who logs them.** A miss is an acceptance failure, finding or bug traced to an item rated below Review. The plan-side thread that traces it writes the entry: acceptance for failures, the planner for findings and bugs. You make sure each failure or finding reaches one of them.
+- **Specialist review:** when the rater sends items to a specialist named in the profile, start a plan-side thread on the solution folder for that area. It reviews those items, cases included, and records its decisions where the planner reads them. It doesn't approve anything on the person's behalf. The policy and usability half of an item still goes to the person. What the specialist can't decide goes back to the person as a note.
 
 ## Briefing a thread
 
