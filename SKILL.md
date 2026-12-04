@@ -167,7 +167,18 @@ v0 of spec-reviewer is the conformance reviewer: a fresh thread on the package f
 
 - **Spec mode (any contract, before the person approves):** does the spec serve every slice in `spec/plan/`, without letting one solution's slice decide another's? Every incoming connection's `uses` exists as an operation, nothing contradicts `does-not` or a no-go, and nothing appears that no requirement asks for. spec-component's checker covers coverage mechanically, so this reviews the judgement checks spec-component otherwise grades itself.
 - **Code mode (after a build):** do the handlers do what the spec says? Every operation's `@allow`, `@effect`, errors and rules; lifecycle transitions; sensitivity and tenancy. For a library or script, check against `spec/plan/` and its README instead.
-- A finding about the code goes back to the build thread. A finding about the spec goes to the spec thread. A finding about the plan becomes a finding in `findings/`.
+- A finding about the code goes back to the build thread. A finding about the spec goes to the spec thread. A finding about the plan becomes a finding in `findings/`, but only once it's agreed (below).
+
+### Agreed plan findings
+
+spec-reviewer writes every finding to the package's `review/findings.yaml`, never straight to `findings/`, because `findings/` stops spec-component and the build while it holds anything. The format is spec-reviewer's `docs/findings-format.md`. A plan finding (`kind: plan`) reaches the planner like this:
+
+1. **The person reviews the list** on the package's review page: they dismiss what isn't a real problem and press Approve list. That's stored in the package's `review/answers.yaml`.
+2. **The thread that applies the answers writes the agreed plan findings.** For a spec-mode review that's the spec thread; for a code-mode review, the build thread. A plan finding is agreed when it has no `verdict: overrule` of its own and either has its own `verdict: accept` or the list was approved (`verdict: accept` at `at: findings`). Once the attention rater is wired in, a finding rated Skip counts as agreed too. For each one the thread writes `<package>/findings/<id>.md` (the finding's `id`), holding: the component (this package), what was found in the finding's own words with its `path:line` citations, the part of the plan it affects (`breaks`, which names the solution), the suggested change (`suggest`) if there is one, and the person's comment on it if they left one. Nothing else: no case text, no quotes from files. It then stops, as for any plan finding.
+3. **You route it** as in [Findings](#findings): pass the file's text as written to that solution's planner thread, which copies it into the solution's own `findings/` and runs "Revising a plan" with the person. The package thread can't reach the solution folder, and you never edit the finding on the way.
+4. **Afterwards** the spec or build thread deletes the package's finding file once the planner has dealt with it, and writes an outcome on the finding with the viewer's `outcome` command ("sent to the planner; plan revised in a1b2c3d").
+
+Code and spec findings never go to `findings/`: the build or spec thread fixes the agreed ones and writes an outcome on each. Dismissed findings go nowhere.
 
 Its package will live at `<packages>\spec-reviewer\`. Its design is the `spec-reviewer` note in the ideas vault. Until it holds a prompt or skill, brief the thread with the bullets above. Later versions add per-change review in CI, attention for code sites and breaking-change flags, once spec-links' reference comments exist.
 
