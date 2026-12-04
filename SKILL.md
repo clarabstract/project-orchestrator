@@ -184,6 +184,16 @@ Your part:
 - **Misses reach someone who logs them.** A miss is an acceptance failure, finding or bug traced to an item rated below Review. The plan-side thread that traces it writes the entry: acceptance for failures, the planner for findings and bugs. You make sure each failure or finding reaches one of them.
 - **Specialist review:** when the rater sends items to a specialist named in the profile, start a plan-side thread on the solution folder for that area. It reviews those items, cases included, and records its decisions where the planner reads them. It doesn't approve anything on the person's behalf. The policy and usability half of an item still goes to the person. What the specialist can't decide goes back to the person as a note.
 
+### Keeping review from blocking
+
+The person's review time is the scarce resource. Work waits for them as little as possible:
+
+- **Batch review.** A thread finishes its whole pass first, then hands the person one list of findings and approvals. Nothing stops for a single finding or item. Stop early only when the pass truly can't go on.
+- **Keep unblocked work moving.** A component waiting on review doesn't hold up components that don't depend on it. Start their next stage as soon as their own inputs are ready.
+- **Skip goes ahead.** Items the rater marks Skip proceed without the person. If every item in a list is Skip, nothing waits for them, and they get it as a note, not an approval request.
+- **Reuse decisions.** An item that exactly matches a decision the person already made, in this solution or an earlier one, is Skip (rule step 1 in the design). Don't ask again.
+- **Default while they're away.** For an item that is both low impact and low uncertainty, a thread doesn't wait: it goes on with its own proposal and marks it provisional (an `own` entry in the provenance record). Tell the person it's provisional, because overruling it later means redoing work built on it. Anything with higher impact or uncertainty waits.
+
 ## Briefing a thread
 
 Every brief has:
@@ -193,7 +203,7 @@ Every brief has:
 - **Second folder,** only for plan-side threads: the reviewer's folder.
 - **Read:** `spec/plan/` (package side), or the specific plan files (plan side).
 - **Never request another folder.** If the work seems to need one, stop and tell you why.
-- **Stop and report** when there's a finding, an approval to ask the person for, or the stage is done.
+- **Report once, at the end of the pass:** findings and approvals for the person go out together as one list (see [Keeping review from blocking](#keeping-review-from-blocking)). Stop early only when the stage can't continue at all.
 - **Report to the coordinator in this shape:** status (done, blocked on the person, or finding), the files written, and for plan-side threads, nothing from `spec/requirements/`.
 
 For package-side threads, add: "You must not read anything under `<solutions>` (give the actual path). If you see a Given/When/Then case anywhere, stop and tell the person."
