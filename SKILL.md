@@ -30,9 +30,10 @@ Nothing in this skill is tied to one machine. Paths and names come from settings
 | `skills-root` | Where skills live (also the home of `skill` components) | `C:\agents\skills` |
 | `reviewers-root` | Where reviewer profiles and calibration logs live | `C:\agents\data\reviewers` |
 | `reviewer` | The default reviewer's profile name | `clara` |
+| `bundles-root` | Where specialist review bundles are put (never inside a solution or package) | `C:\agents\data\review-bundles` |
 | `checkouts-root` | Where linked repos are cloned when no local path is known | `C:\agents\packages` |
 
-Below, `<solutions>`, `<packages>`, `<skills>` and `<reviewers>` mean those roots. The layout under each root is fixed.
+Below, `<solutions>`, `<packages>`, `<skills>`, `<reviewers>` and `<bundles>` mean those roots. The layout under each root is fixed.
 
 ## Layout
 
@@ -42,6 +43,7 @@ Below, `<solutions>`, `<packages>`, `<skills>` and `<reviewers>` mean those root
 | `<packages>\<pkg>\` | One package's code, with `spec/` holding its requirements and its own specs | That package's spec, build and review threads |
 | `<skills>\<skill>\` | Skills, which hold no cases | Any thread that runs that skill's scripts |
 | `<reviewers>\<reviewer>\` | A reviewer's `profile.md` and `calibration.jsonl` (see [Review attention](#review-attention)). Never case text. | Plan-side threads, as a second folder |
+| `<bundles>\<name>\` | Copies for one specialist review (see [Review attention](#review-attention)). Never a case. | That specialist review thread, and the copy thread that fills it |
 
 Never give any thread a root, or any folder above one, as its folder, apart from the exception for a new plan in step 1.
 
@@ -83,7 +85,7 @@ Each stage is a new thread. A thread that has seen a case never becomes a builde
 | Spec | `packages\<pkg>\` | spec-component | No | That the spec is approved, or a finding |
 | Build | `packages\<pkg>\` | An implementer | No | That the build is done, or a finding |
 | spec-reviewer | `packages\<pkg>\` | The conformance reviewer, never the author | No | Findings only, or "none" |
-| Specialist review | `solutions\<name>\`, or `packages\<pkg>\` for a package's items | A specialist agent reviewing items the rater routed to it | No, unless its area is the cases themselves | Its decisions, reasons and what it checked, which the planner or spec thread records in the provenance record |
+| Specialist review | `bundles\<name>\` | A specialist agent reviewing items the rater routed to it | No (one whose area is the cases themselves runs on `solutions\<name>\` instead) | Its decisions, reasons and what it checked, which you pass to the planner or spec thread to record |
 | Acceptance | `solutions\<name>\` | Writes and runs the holdout tests | Yes | Which requirement keys pass and fail, never case text |
 
 ## Stages by component kind
@@ -111,7 +113,7 @@ Every service gets its own spec approval, one per service in that service's own 
 
 ## Flow
 
-1. **Plan.** Start a planner thread on the solution folder. For a new solution the folder doesn't exist yet. Ask the person for the name, and scope this one thread to `<solutions>\` with the subfolder named in the brief. Planner threads may see cases, so the wider folder only matters because it holds other plans. The planner runs its own review and approval with the person. Give the planner the reviewer's folder (`<reviewers>\<reviewer>\`, the `reviewer` setting unless the person names another) as a second folder, and tell it to use that profile for attention rating. If the rater routes items to a specialist, start a specialist review thread for each area (see [Review attention](#review-attention)). You're done with this step when the planner reports the plan approved and every `high` requirement's cases marked reviewed, by the person or by the specialist they were routed to.
+1. **Plan.** Start a planner thread on the solution folder. For a new solution the folder doesn't exist yet. Ask the person for the name, and scope this one thread to `<solutions>\` with the subfolder named in the brief. Planner threads may see cases, so the wider folder only matters because it holds other plans. The planner runs its own review and approval with the person. Give the planner the reviewer's folder (`<reviewers>\<reviewer>\`, the `reviewer` setting unless the person names another) as a second folder, and tell it to use that profile for attention rating. If the rater routes items to a specialist, start a specialist review thread for each area (see [Review attention](#review-attention)). You're done with this step when the planner reports the plan approved and every `high` requirement's cases marked reviewed by the person.
 
 2. **Get the component table.** Ask the planner thread for one line per component: key, kind, action, location, and what it calls. That's spec content, not cases. Work out the order from the connections and any `constraints.build-order`: callees before callers, because callers need contracts.
 
@@ -133,6 +135,7 @@ What you may pass between threads:
 | --- | --- | --- |
 | Plan side → package side | the verbatim copies from step 3; component keys; requirement keys | Case text; any prose from a planner or acceptance thread; `STATUS.md`, `HANDOVER.md`, review notes, git history of the solution |
 | Package side → plan side | Findings, as written; contracts; build status | Nothing is restricted in this direction |
+| Specialist review → either side | Its decisions, reasons and what it checked, as written | Nothing from a specialist whose area is the cases: that goes to the person |
 | Package → package | Contracts (schemas, generated protos); findings that name the other package | Nothing else needed |
 | The person → package side | Their own message, attached by its id, once they've decided how a failure should be fixed | Your paraphrase of a case |
 
@@ -193,7 +196,13 @@ The attention rater decides what a person reviews. It's its own skill, `attentio
 Your part:
 
 - **Misses reach someone who logs them.** A miss is an acceptance failure, finding or bug traced to an item rated below Review. The plan-side thread that traces it writes the entry: acceptance for failures, the planner for findings and bugs. You make sure each failure or finding reaches one of them. To log one, the thread runs `node <attention-rater>/scripts/calibration-log.mjs miss --reviewers-root <root> --reviewer <name> --scope <solution-or-package> --skill <skill> --item <ref> --level <maybe|skip> --source <acceptance|finding|bug> --what "<one line, no case text>"`. It does this when the item was rated Maybe or Skip in that folder's `review/attention.json`.
-- **Specialist review:** when the rater sends items to a specialist named in the profile, start a plan-side thread on the solution folder for that area. For a package's items (spec-component), the thread is on the package folder. It never sees holdout cases, and from `review/` it reads only a copy of `attention.json`, which the planner or spec thread makes outside that folder; the attention-rater skill's "Specialist review" lists what it may read, so put that in its brief. It returns its decisions, reasons and what it checked, and the planner or spec thread records them in the provenance record. The profile says which specialists **decide alone**, and the attention-rater skill's "Specialist review" says what that means: the decision stands for the whole item, policy half included, and nothing waits for the person except what it hands back. Any other specialist approves nothing on the person's behalf, and the policy and usability half still goes to the person. What a specialist can't decide goes back to the person.
+- **Specialist review:** when the rater sends items to a specialist named in the profile, you pass it what it needs, rather than giving it a solution or package folder:
+    1. The planner or spec thread tells you which items are routed to whom, by reference.
+    2. A copy thread fills a new `<bundles>\<name>\` by command. From a plan: its `spec/solution-spec` file (the draft, before approval) and the statement script's output. From a package: `spec/` and the code. From either, `review/attention.json`, and nothing else from `review/`, `findings/`, `spec/requirements/` or `acceptance/`.
+    3. Start the specialist thread on that bundle alone. The brief names the items, and carries any finding to judge and, attached by id, any message of the person's that decides something in them. It gives no path but the bundle's.
+    4. It returns its decisions, reasons and what it checked. Pass them as written to the planner or spec thread, which records them in the provenance record. Then have the bundle deleted.
+
+  The profile says which specialists **decide alone**, and the attention-rater skill's "Specialist review" says what that means: the decision stands for the whole item, policy half included, and nothing waits for the person except what it hands back. Any other specialist approves nothing on the person's behalf, and the policy and usability half still goes to the person. What a specialist can't decide goes back to the person.
 
 ### Keeping review from blocking
 
@@ -218,6 +227,8 @@ Every brief has:
 - **Report once, at the end of the pass:** findings and approvals for the person go out together as one list (see [Keeping review from blocking](#keeping-review-from-blocking)). Stop early only when the stage can't continue at all.
 - **Report to the coordinator in this shape:** status (done, blocked on the person, or finding), the files written, and for plan-side threads, nothing from `spec/requirements/`.
 
+A specialist review thread is the exception to these: its brief gives the bundle and nothing else (see [Review attention](#review-attention)).
+
 For package-side threads, add: "You must not read anything under `<solutions>` (give the actual path). If you see a Given/When/Then case anywhere, stop and tell the person."
 
 ## Links between repos
@@ -241,6 +252,6 @@ Listed in `changes-for-other-skills.md` beside this file. Not made here.
 ## Known gaps
 
 - **Shells aren't scoped.** Build and acceptance threads that run commands on the device can read outside their folder. Best effort: a `.claude/settings.json` in each package denying reads of `<solutions>\**`. The only airtight fix is an OS-level one, such as a separate account for builders.
-- **Specialist reviewers on a solution** work in a folder that holds the cases, so only their brief keeps them out.
+- **A review bundle isn't isolation.** A specialist thread scoped to its bundle can still reach other folders through a shell. Until there's a boundary in the operating system, keeping it off the cases is an instruction.
 - **Project-wide folder approvals undo scoping.** If a root, or a folder above one, is approved for the project, a thread can request it without the person seeing a prompt.
 - **Skill scripts:** the planner's review server and spec-component's checker run from `<skills>\…`. A thread may need that folder as well as its own. Skill folders hold no cases.
