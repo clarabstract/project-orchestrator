@@ -83,7 +83,7 @@ Each stage is a new thread. A thread that has seen a case never becomes a builde
 | Spec | `packages\<pkg>\` | spec-component | No | That the spec is approved, or a finding |
 | Build | `packages\<pkg>\` | An implementer | No | That the build is done, or a finding |
 | spec-reviewer | `packages\<pkg>\` | The conformance reviewer, never the author | No | Findings only, or "none" |
-| Specialist review | `solutions\<name>\`, or `packages\<pkg>\` for a package's items | A specialist agent reviewing items the rater routed to it | Yes on a solution, no on a package | Its verdicts, written in that folder's provenance record |
+| Specialist review | `solutions\<name>\`, or `packages\<pkg>\` for a package's items | A specialist agent reviewing items the rater routed to it | No, unless its area is the cases themselves | Its decisions, reasons and what it checked, which the planner or spec thread records in the provenance record |
 | Acceptance | `solutions\<name>\` | Writes and runs the holdout tests | Yes | Which requirement keys pass and fail, never case text |
 
 ## Stages by component kind
@@ -193,7 +193,7 @@ The attention rater decides what a person reviews. It's its own skill, `attentio
 Your part:
 
 - **Misses reach someone who logs them.** A miss is an acceptance failure, finding or bug traced to an item rated below Review. The plan-side thread that traces it writes the entry: acceptance for failures, the planner for findings and bugs. You make sure each failure or finding reaches one of them. To log one, the thread runs `node <attention-rater>/scripts/calibration-log.mjs miss --reviewers-root <root> --reviewer <name> --scope <solution-or-package> --skill <skill> --item <ref> --level <maybe|skip> --source <acceptance|finding|bug> --what "<one line, no case text>"`. It does this when the item was rated Maybe or Skip in that folder's `review/attention.json`.
-- **Specialist review:** when the rater sends items to a specialist named in the profile, start a plan-side thread on the solution folder for that area. It reviews those items, cases included, and records its decisions in the provenance record. For a package's items (spec-component), the thread is on the package folder and sees no cases. The profile says which specialists **decide alone**, and the attention-rater skill's "Specialist review" says what that means: the decision stands for the whole item, policy half included, and nothing waits for the person except what it hands back. Any other specialist approves nothing on the person's behalf, and the policy and usability half still goes to the person. What a specialist can't decide goes back to the person.
+- **Specialist review:** when the rater sends items to a specialist named in the profile, start a plan-side thread on the solution folder for that area. For a package's items (spec-component), the thread is on the package folder. It never sees holdout cases, and in `review/` it reads only `review/attention.json`; the attention-rater skill's "Specialist review" lists what it may read, so put that in its brief. It returns its decisions, reasons and what it checked, and the planner or spec thread records them in the provenance record. The profile says which specialists **decide alone**, and the attention-rater skill's "Specialist review" says what that means: the decision stands for the whole item, policy half included, and nothing waits for the person except what it hands back. Any other specialist approves nothing on the person's behalf, and the policy and usability half still goes to the person. What a specialist can't decide goes back to the person.
 
 ### Keeping review from blocking
 
@@ -241,5 +241,6 @@ Listed in `changes-for-other-skills.md` beside this file. Not made here.
 ## Known gaps
 
 - **Shells aren't scoped.** Build and acceptance threads that run commands on the device can read outside their folder. Best effort: a `.claude/settings.json` in each package denying reads of `<solutions>\**`. The only airtight fix is an OS-level one, such as a separate account for builders.
+- **Specialist reviewers on a solution** work in a folder that holds the cases, so only their brief keeps them out.
 - **Project-wide folder approvals undo scoping.** If a root, or a folder above one, is approved for the project, a thread can request it without the person seeing a prompt.
 - **Skill scripts:** the planner's review server and spec-component's checker run from `<skills>\…`. A thread may need that folder as well as its own. Skill folders hold no cases.
