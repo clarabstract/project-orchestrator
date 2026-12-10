@@ -200,7 +200,7 @@ Your part:
     1. The planner or spec thread tells you which items are routed to whom, by reference.
     2. A copy thread fills a new `<bundles>\<name>\` by command. From a plan: its `spec/solution-spec` file (the draft, before approval) and the statement script's output. From a package: `spec/` and the code. From either, `review/attention.json`, and nothing else from `review/`, `findings/`, `spec/requirements/` or `acceptance/`.
     3. Start the specialist thread on that bundle alone. The brief names the items, and carries any finding to judge and, attached by id, any message of the person's that decides something in them. It gives no path but the bundle's.
-    4. It returns its decisions, reasons and what it checked. Pass them as written to the planner or spec thread, which records them in the provenance record. Then have the bundle deleted.
+    4. It returns its decisions, reasons and what it checked. Pass them as written to the planner or spec thread, which records them in the provenance record. If it can't record them as final without the person's OK, it records them as `needs-approval` (the attention-rater skill's provenance format), so the review page says so. Then have the bundle deleted.
 
   The profile says which specialists **decide alone**, and the attention-rater skill's "Specialist review" says what that means: the decision stands for the whole item, policy half included, and nothing waits for the person except what it hands back. Any other specialist approves nothing on the person's behalf, and the policy and usability half still goes to the person. What a specialist can't decide goes back to the person.
 
