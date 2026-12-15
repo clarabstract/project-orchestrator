@@ -53,13 +53,14 @@ A package owns its own spec, and it may serve several solutions. So a solution n
 
 Each slice is laid out like a cut-down solution folder, so references resolve with the usual tools:
 
-- `spec/plan/<solution>/spec/solution-spec.yaml`: that solution's `problem`, `budget`, `stakes`, constraints and no-gos, this component's entry as its only component, and the connections to or from it.
+- `spec/plan/<solution>/spec/solution-spec.yaml`: this component's entry as its only component, and the connections to or from it.
+- `spec/plan/<solution>/plan-context.yaml`: that solution's `problem`, `budget`, `stakes`, constraints and no-gos. They're about the whole plan, so the slice's own `.gitignore` keeps this file out of the package's repository. A fresh clone or a new worktree lacks it: copy the file there from the checkout that has it, or have the copy thread write the slice again if the plan hasn't changed since, before a spec, build or review thread starts.
 - `spec/plan/<solution>/spec/requirements.yaml`: the plan's statement script output, in its YAML form, filtered to the requirements on this component. It's keyed by group and then name, so spec-links resolves `<solution>:requirements.<group>.<name>` into it as is. It holds statements only, never cases.
-- `spec/plan/<solution>/spec/model-providers/`: any provider specs a service needs.
+- `spec/plan/<solution>/spec/model-providers/`: for a service, the plan's provider specs.
 - `spec/plan/<solution>/README.md`: one line saying this is a copy from `<solution>` at `<commit or date>`, not to be edited, and that a problem with it goes in `findings/`, naming the solution.
 - A line in the package's `spec-locations.yaml` mapping the solution's name to its slice, such as `room-booking: spec/plan/room-booking`. It must never point at the solution folder. spec-component's checker (`--slices`) refuses one that does.
 
-The slice is written by a script, not typed by an agent (see [Changes other skills need](#changes-other-skills-need)). Until that script exists, the copy thread builds `solution-spec.yaml` by hand from the plan's spec, and takes `requirements.yaml` from the statement script, and nothing else.
+The slice is written by the solution folder's `scripts/slice-component` script, never typed by an agent. If the folder's copy of the script writes no `plan-context.yaml`, it's out of date: have the planner copy its current assets in first.
 
 **Several solutions, one component:**
 
@@ -72,7 +73,7 @@ The slice is written by a script, not typed by an agent (see [Changes other skil
 - Two slices that conflict are a finding, raised against the solution whose slice arrived later. The person decides which solution changes.
 - When a solution stops using a package, delete its slice. For a private package, anything that only served that slice then fails "nothing extra", which is how dead parts get found. For a package with evidence of public use, nothing is freed: what it committed to stays until a deprecation plan retires it.
 
-The plan's model provider specs a service needs go in `spec/plan/<solution>/model-providers/`. A callee's contract, such as its `schema.graphql` and `framework.graphql`, is copied to `spec/contracts/<callee>/` in the caller's package. Contracts aren't holdouts.
+A callee's contract, such as its `schema.graphql` and `framework.graphql`, is copied to `spec/contracts/<callee>/` in the caller's package. Contracts aren't holdouts.
 
 ## Threads
 
