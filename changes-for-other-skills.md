@@ -18,6 +18,7 @@ Every path or personal name a skill uses comes from a setting with a documented 
 4. **Review page:** the level pill, factor popup and corrections. Now listed in the attention-rater skill's `docs/integration.md`.
 5. **Revising a plan:** when a finding traces to an item rated below `high`, append a miss to the calibration log.
 6. **Specialist verdicts.** Now listed in the attention-rater skill's `docs/integration.md`.
+7. **Deployment** (for the Deploy stage): a place in the solution spec for the tool that deploys each service and the clients that will use it, carried into the service's slice. Until then the orchestrator asks the person.
 
 ## solution-planner: per-component slices
 

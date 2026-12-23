@@ -1,6 +1,6 @@
 ---
 name: project-orchestrator
-description: Drives a solution from problem to built packages by starting one thread per stage (solution-planner, spec-component, implementers, reviewers, acceptance), each scoped to exactly one folder, and acting as the only channel between them so holdout test cases never reach builders. Use when someone asks to plan and build something end to end, start or continue a build, or "orchestrate" a solution.
+description: Drives a solution from problem to built packages, with its services online, by starting one thread per stage (solution-planner, spec-component, implementers, reviewers, acceptance, deployment), each scoped to exactly one folder, and acting as the only channel between them so holdout test cases never reach builders. Use when someone asks to plan and build something end to end, start or continue a build, or "orchestrate" a solution.
 ---
 
 # Project orchestrator
@@ -32,18 +32,23 @@ Nothing in this skill is tied to one machine. Paths and names come from settings
 | `reviewer` | The default reviewer's profile name | `clara` |
 | `bundles-root` | Where specialist review bundles are put (never inside a solution or package) | `C:\agents\data\review-bundles` |
 | `checkouts-root` | Where linked repos are cloned when no local path is known | `C:\agents\packages` |
+| `deployments-root` | Where each service's deployment config and saved state live (never inside a git repository) | `C:\agents\data\deployments` |
+| `deploy-credentials` | Where a deployment run gets its credentials: how, never the credentials | The person sets them in the environment before each run |
 
-Below, `<solutions>`, `<packages>`, `<skills>`, `<reviewers>` and `<bundles>` mean those roots. The layout under each root is fixed.
+Below, `<solutions>`, `<packages>`, `<skills>`, `<reviewers>`, `<bundles>` and `<deployments>` mean those roots. The layout under each root is fixed.
 
 ## Layout
 
 | Folder | Holds | Who may reach it |
 | --- | --- | --- |
 | `<solutions>\<name>\` | The plan: `spec/solution-spec.yaml`, `spec/requirements/` (statements **and holdout cases**), `review/`, `findings/`, `acceptance/` | Planner, copy and acceptance threads only |
-| `<packages>\<pkg>\` | One package's code, with `spec/` holding its requirements and its own specs | That package's spec, build and review threads |
-| `<skills>\<skill>\` | Skills, which hold no cases | Any thread that runs that skill's scripts |
+| `<packages>\<pkg>\` | One package's code, with `spec/` holding its requirements and its own specs | That package's spec, build and review threads, and a service's deploy threads |
+| `<skills>\<skill>\` | Skills, which hold no cases. For a `skill` component, also its `spec/`, `review/` and `findings/` | Any thread that runs that skill's scripts, and a `skill` component's own spec, build and review threads |
 | `<reviewers>\<reviewer>\` | A reviewer's `profile.md` and `calibration.jsonl` (see [Review attention](#review-attention)). Never case text. | Plan-side threads, as a second folder |
 | `<bundles>\<name>\` | Copies for one specialist review (see [Review attention](#review-attention)). Never a case. | That specialist review thread, and the copy thread that fills it |
+| `<deployments>\<service>\` | One service's deployment config and the deployment tool's saved state. Never a credential, and never in a git repository. | That service's deploy threads, as a second folder |
+
+A `skill` component's folder is `<skills>\<name>\`, not under `<packages>`. Wherever this skill says a component's package or package folder, that's the one it means for a skill.
 
 Never give any thread a root, or any folder above one, as its folder, apart from the exception for a new plan in step 1.
 
@@ -83,11 +88,12 @@ Each stage is a new thread. A thread that has seen a case never becomes a builde
 | --- | --- | --- | --- | --- |
 | Planner | `solutions\<name>\` | solution-planner | Yes | That the plan is approved, and the component table |
 | Copy | `solutions\<name>\` | Writes each component's slice into its package | Must not open them | Done, with the plan's commit |
-| Spec | `packages\<pkg>\` | spec-component | No | That the spec is approved, or a finding |
-| Build | `packages\<pkg>\` | An implementer | No | That the build is done, or a finding |
-| spec-reviewer | `packages\<pkg>\` | The conformance reviewer, never the author | No | Findings only, or "none" |
+| Spec | `packages\<pkg>\`, or `skills\<name>\` for a skill | spec-component | No | That the spec is approved, or a finding |
+| Build | `packages\<pkg>\`, or `skills\<name>\` for a skill | An implementer | No | That the build is done, or a finding |
+| spec-reviewer | `packages\<pkg>\`, or `skills\<name>\` for a skill | The conformance reviewer, never the author | No | Findings only, or "none" |
 | Specialist review | `bundles\<name>\` | A specialist agent reviewing items the rater routed to it | No (one whose area is the cases themselves runs on `solutions\<name>\` instead) | Its decisions, reasons and what it checked, which you pass to the planner or spec thread to record |
-| Acceptance | `solutions\<name>\` | Writes and runs the holdout tests | Yes | Which requirement keys pass and fail, never case text |
+| Acceptance | `solutions\<name>\` | Writes and runs the holdout tests | Yes | Which requirement keys pass and fail, and which can only be checked online, never case text |
+| Deploy | `packages\<pkg>\` of the service, with `deployments\<service>\` as a second folder | The service's deployment tool | No | The service's address and version, the exit code of each command, and which clients connected. Never a token or a secret |
 
 ## Stages by component kind
 
@@ -95,10 +101,10 @@ The planner stays generic, so this table lives here, not in the planner.
 
 | Kind | Action | Stages after the plan |
 | --- | --- | --- |
-| `service` | `build`, `modify` | Contract (spec-component) → conformance review of the spec → **the person approves this service's spec** → build → conformance review of the code → acceptance |
+| `service` | `build`, `modify` | Contract (spec-component) → conformance review of the spec → **the person approves this service's spec** → build → conformance review of the code → acceptance → [deploy](#deploying-a-service) → acceptance of what only holds online |
 | `library` | `build`, `modify` | Contract (spec-component) → spec-reviewer on the contract → **the person approves this library's contract** → build → spec-reviewer on the code → acceptance |
-| `script` | `build`, `modify` | Contract (spec-component) → spec-reviewer on the contract → **the person approves it** → build from `spec/plan/` plus the contracts it calls → acceptance |
-| `skill` | `build`, `modify` | Contract (spec-component) → build (skill-creator if the person wants it) → acceptance. The folder is `<skills>\<name>\`, not under `<packages>`. |
+| `script` | `build`, `modify` | Contract (spec-component) → spec-reviewer on the contract → **the person approves it** → build from `spec/plan/` plus the contracts it calls → spec-reviewer on the code → acceptance |
+| `skill` | `build`, `modify` | Contract (spec-component) → spec-reviewer on the contract → **the person approves it** → build (skill-creator if the person wants it) → spec-reviewer on the skill → acceptance. The folder is `<skills>\<name>\`, not under `<packages>`. |
 | `ui` | `build`, `modify` | Contract (spec-component), behaviour only → spec-reviewer on the contract → **the person approves it** → build against fakes of what it calls → spec-reviewer on the running UI, in a real browser → acceptance |
 | `workflow` | any | Not decided. Stop and ask the person. |
 | any | `reuse`, `external` | No thread. Callers still get the contract copied in if one exists. |
@@ -117,7 +123,7 @@ Every service gets its own spec approval, one per service in that service's own 
 
 1. **Plan.** Start a planner thread on the solution folder. For a new solution the folder doesn't exist yet. Ask the person for the name, and scope this one thread to `<solutions>\` with the subfolder named in the brief. Planner threads may see cases, so the wider folder only matters because it holds other plans. The planner runs its own review and approval with the person. Give the planner the reviewer's folder (`<reviewers>\<reviewer>\`, the `reviewer` setting unless the person names another) as a second folder, and tell it to use that profile for attention rating. If the rater routes items to a specialist, start a specialist review thread for each area (see [Review attention](#review-attention)). You're done with this step when the planner reports the plan approved and every `high` requirement's cases marked reviewed by the person.
 
-2. **Get the component table.** Ask the planner thread for one line per component: key, kind, action, location, and what it calls. That's spec content, not cases. Work out the order from the connections and any `constraints.build-order`: callees before callers, because callers need contracts.
+2. **Get the component table.** Ask the planner thread for one line per component: key, kind, action, location, and what it calls, and for each service, the names of the tool that deploys it and of the clients that will use it, if the plan gives them. That's spec content, not cases. Work out the order from the connections and any `constraints.build-order`: callees before callers, because callers need contracts.
 
 3. **Copy the plan into each package.** The orchestrator can't copy files, and a package thread can't reach the plan. So start one thread that runs on the device with the solution folder as its working folder. It writes each `build`/`modify` component's slice into `spec/plan/<solution>/` of its package, as in [What goes into a package's `spec\`](#what-goes-into-a-packages-spec). Its brief says not to open `spec/requirements/` and to copy nothing else. The copies are written by commands, not typed by the agent, so nothing passes through you. Callee contracts and provider specs are copied the same way once they exist.
 
@@ -125,9 +131,11 @@ Every service gets its own spec approval, one per service in that service's own 
 
 5. **Build.** Start a build thread for a component only once everything it calls has an approved spec, or for a library, once its `spec/plan/` is in place. A caller can be built against a mock of a callee's schema before the callee is built. For a service, the brief also carries [the marker and SQL rules](#a-services-markers-and-sql), and for a UI, [the marker and running rules](#a-uis-markers-and-how-to-run-it). When the build reports done, run spec-reviewer on the code, with the commit the build started from in its brief, and tell the build thread its findings are there. It has them rated and fixes those that don't need the person at once. If none need them, go on to acceptance when the fixes are in, without waiting for an approval, and pass the person the thread's short note of what was done.
 
-6. **Acceptance.** Start an acceptance thread on the solution folder. It writes step definitions in `acceptance/` and runs the cases against the built packages. It reports failures to the person in its own thread, with the case and the statement. To you it reports only requirement keys and package names. See [Failures](#failures).
+6. **Acceptance.** Start an acceptance thread on the solution folder. It writes step definitions in `acceptance/` and runs the cases against the built packages. It reports failures to the person in its own thread, with the case and the statement. To you it reports only requirement keys and package names. See [Failures](#failures). A requirement that can only be checked on a service that's online isn't a failure yet: it reports the key as waiting for the deploy.
 
-7. **Done.** Done when every `build`/`modify` component's acceptance passes and `findings/` is empty in the solution and in every package.
+7. **Deploy.** For each `build`/`modify` service, once its acceptance passes apart from the keys waiting for the deploy, start a deploy thread, as in [Deploying a service](#deploying-a-service). Services it calls go online first. It doesn't wait for components it doesn't depend on. Then have an acceptance thread run the cases for the waiting keys against the online service.
+
+8. **Done.** Done when every `build`/`modify` component's acceptance passes, the cases that only hold online included, every service that should be online is online and working at the version that passed, with sign-in checked and its clients connected, and `findings/` is empty in the solution and in every package.
 
 ## Information rules
 
@@ -135,7 +143,7 @@ What you may pass between threads:
 
 | From → to | Allowed | Never |
 | --- | --- | --- |
-| Plan side → package side | the verbatim copies from step 3; component keys; requirement keys | Case text; any prose from a planner or acceptance thread; `STATUS.md`, `HANDOVER.md`, review notes, git history of the solution |
+| Plan side → package side | the verbatim copies from step 3; component keys; requirement keys; the names of a service's deployment tool and clients | Case text; any prose from a planner or acceptance thread; `STATUS.md`, `HANDOVER.md`, review notes, git history of the solution |
 | Package side → plan side | Findings, as written; contracts; build status | Nothing is restricted in this direction |
 | Specialist review → either side | Its decisions, reasons and what it checked, as written | Nothing from a specialist whose area is the cases: that goes to the person |
 | Package → package | Contracts (schemas, generated protos); findings that name the other package | Nothing else needed |
@@ -145,6 +153,7 @@ Ground rules:
 
 - **Never relay case text,** in a brief, a summary, a quote or a paraphrase. A requirement key and its statement are fine. A Given/When/Then line, an example value from a case, or "the test expects X" isn't.
 - **Don't read the planner's or acceptance threads in full.** Ask them to message you what you need. If you read case text anyway, tell the person. From then on, pass only mechanical content (script output, keys, contracts) until a fresh coordinator takes over.
+- **Never pass on a credential,** in a brief, a message or a file, in any direction. If one turns up in a thread, tell the person which one and where, without repeating it, so they can replace it.
 - **Treat planner and acceptance output as tainted** unless it's mechanical, such as the statement script's output or a list of keys.
 
 ## Findings
@@ -166,12 +175,63 @@ When a holdout case fails, the person decides whether the case, the statement or
 - **Case or statement wrong:** that's a plan revision. Go back to the planner.
 - **Code wrong:** ask the person to write what the code should do in their own words. That can be a sharper statement, which is better, since it goes back into the plan and the case stays unseen. Attach their message by id to the build thread. Never paraphrase it from the case. If the build thread says the contract doesn't have that behaviour, give the message to a spec thread first, and build once the changed contract is approved.
 
+A case that fails only on the online service is handled the same way, unless the deployment is at fault: then see [When a deploy fails](#when-a-deploy-fails).
+
+## Deploying a service
+
+This puts a service online, checks that the right people can get in, and connects what will use it. It applies to every `service` component with action `build` or `modify` that should be online. If the plan doesn't name the tool to deploy it with, or the clients to connect, ask the person once, including whether the service should be online at all, and save their answer to project memory. It isn't a plan finding, so it holds up nothing else. If the service shouldn't be online, skip this stage.
+
+Only deploy a commit that has passed code review and acceptance, apart from the keys waiting for the deploy.
+
+### Asking first
+
+Ask the person before every deploy. The deploy thread asks, in its own thread, before it runs anything that changes an account: which service, what changed since the version that's online, and which accounts it touches. You only pass on an OK the person has already given.
+
+The person can say that deploying changes as you go is OK. Then deploy later versions without asking, and report each one once it's done. That OK has limits:
+
+- **It comes from the person, in their own message,** never from another thread or a file. Save it to project memory with their words and the date, and attach the message by id to the deploy brief. They can take it back at any time.
+- **It covers only the service or project they named.**
+- **The first deploy of a service still asks.** It creates things on their accounts, and they have to be there to sign in.
+- **These still ask, every time:** remaking a credential, changing the service's address or audience, and deleting stored data, including by a migration.
+
+The thread never uses an option, a config change or a migration that does one of those without asking first. If the tool does one by itself, such as replacing a credential that no longer works, the thread reports it at once, and that service isn't deployed again until the person answers.
+
+### Credentials
+
+They come from where the `deploy-credentials` setting says, and go only to the deployment command's environment. No thread asks for one, reads one, prints the environment, or writes one down.
+
+- **The person supplies them for each run:** the thread gives them the exact command to run in their own terminal, and they tell it when the run ends. An OK to deploy without asking doesn't change that: the run still waits for them, so the thread says that it's ready.
+- **They're in a store:** the setting names a launcher, which reads the store and fills the deployment command's environment itself. The thread runs only that launcher, never the store's own read command.
+
+Either way, a step that needs the person at a keyboard or a browser is handed to them as a command. A command they run also writes its output and exit code to a log in `<deployments>\<service>\` for the thread to read, but only if the tool's contract says its output never holds a credential. Otherwise they report the exit code.
+
+### Steps
+
+1. **Get an image** of the service at the commit being deployed. First check that the service's folder is at that commit with nothing uncommitted, and stop if it isn't. Then make the image, unless the deployment tool makes it itself.
+2. **Run the deployment tool** with the config in `<deployments>\<service>\`. For a first deploy, the thread writes the config from the service's slices in `spec/plan/`, its contract and what the person tells it.
+3. **Check sign-in with the person,** as the tool provides: they can get in, and someone else can't. Then do whatever clean-up the tool asks for after the check.
+4. **Install any `skill` component that uses the service,** once that skill's acceptance has passed, apart from keys waiting for the deploy. If the skill isn't ready, the deploy goes on without it, and a later deploy thread installs it.
+5. **Connect each real client the plan or the person names.** The person signs in from each one, and the thread sees one real call from it work.
+6. **Report** the address, the version, each command's exit code and which clients connected. You give the address to an acceptance thread, which runs the cases for the waiting keys. It's the person's real service, so it asks them before any case that would change or delete data that isn't its own. It calls the service only through a client the person has signed in, or with commands they run, and the rules under [Credentials](#credentials) apply to it too.
+
+A new version of a service that's already online goes through the same steps, without those it doesn't need. Check sign-in again if the change touches who can get in, or if the tool says to.
+
+### When a deploy fails
+
+The thread stops and reports what failed and whether the service is still online, and at which version. It doesn't remake, delete or roll back anything to get past a failure without asking, even with an OK to deploy.
+
+| What's wrong | Goes to |
+| --- | --- |
+| The deployment tool | A finding against that tool's package |
+| The service | Its build thread, or a spec thread first if its contract has to change |
+| The plan | A finding, to the planner |
+
 ## spec-reviewer
 
 v0 of spec-reviewer is the conformance reviewer: a fresh thread on the package folder, never the author's, which sees `spec/` and the code but never cases. It reports findings only. When there are none, it says "none" and nothing else, because the person's attention is the scarce thing.
 
 - **Spec mode (any contract, before the person approves):** does the spec serve every slice in `spec/plan/`, without letting one solution's slice decide another's? Every incoming connection's `uses` exists as an operation, nothing contradicts `does-not` or a no-go, and nothing appears that no requirement asks for. spec-component's checker covers coverage mechanically, so this reviews the judgement checks spec-component otherwise grades itself.
-- **Code mode (after a build):** do the handlers, and the service's SQL schema and migrations, do what the spec says? Every operation's `@allow`, `@effect`, errors and rules; lifecycle transitions; sensitivity and tenancy; and what the tables store and enforce. For a UI, drive it in a real browser and try every screen, state, action and failure in its contract, so this thread runs on the device with a browser it can script. For a library or script, check against `spec/plan/` and its README instead.
+- **Code mode (after a build):** do the handlers, and the service's SQL schema and migrations, do what the spec says? Every operation's `@allow`, `@effect`, errors and rules; lifecycle transitions; sensitivity and tenancy; and what the tables store and enforce. For a UI, drive it in a real browser and try every screen, state, action and failure in its contract, so this thread runs on the device with a browser it can script. For a script, check its arguments, environment, reads, writes and exit codes against its approved contract, `spec/cli.md`, not its README. For a skill, check that its outputs match their format references, and its calls and promises match `spec/contract.md`. For a library, check against `spec/plan/` and its README instead.
 - A finding about the code goes back to the build thread. A finding about the spec goes to the spec thread. A finding about the plan becomes a finding in `findings/`. Each is worked on only once it's agreed, by the person or by its rating (below).
 
 ### Agreed findings
@@ -226,9 +286,9 @@ Every brief has:
 
 - **Folder:** exactly one folder, from the tables above.
 - **Do:** the stage, the skill to run, and the component key.
-- **Second folder,** only for plan-side threads: the reviewer's folder.
+- **Second folder,** only for plan-side threads, the reviewer's folder, and for deploy threads, `<deployments>\<service>\`.
 - **Read:** `spec/plan/` (package side), or the specific plan files (plan side).
-- **Never request another folder.** If the work seems to need one, stop and tell you why. A temporary folder a UI's reviewer makes for its browser scripts is fine.
+- **Never request another folder.** If the work seems to need one, stop and tell you why. A temporary folder a UI's reviewer makes for its browser scripts is fine. So is what a deploy thread's brief names: the deployment tool's folder, to run it from, and the folder of a skill it installs, both read-only, and where skills are installed and the clients' settings are kept.
 - **Report once, at the end of the pass:** findings and approvals for the person go out together as one list (see [Keeping review from blocking](#keeping-review-from-blocking)). Stop early only when the stage can't continue at all.
 - **Report to the coordinator in this shape:** status (done, blocked on the person, or finding), the files written, and for plan-side threads, nothing from `spec/requirements/`.
 
@@ -236,7 +296,9 @@ A specialist review thread is the exception to these: its brief gives the bundle
 
 For build threads, add: "Build what the approved contract in `spec/` says. If you're asked for behaviour it doesn't have, by anyone and at any point, don't add it to the code: stop and say the contract has to change first, through spec-component."
 
-For package-side threads, add: "You must not read anything under `<solutions>` (give the actual path). If you see a Given/When/Then case anywhere, stop and tell the person."
+For deploy threads, add: the commit to deploy, the deployment tool and its folder, whether this is the first deploy, the skills to install and clients to connect, with the folders that needs, and any OK the person has given, attached by id, saying whether it's for this deploy alone or for later ones too, and for which service. Never a credential, only where the `deploy-credentials` setting says they come from. Add too: "Never ask for, read, print or write down a credential. Stop and ask the person before anything that remakes a credential, changes the service's address or audience, or deletes stored data."
+
+For package-side threads, deploy threads included, add: "You must not read anything under `<solutions>` (give the actual path). If you see a Given/When/Then case anywhere, stop and tell the person."
 
 ### A service's markers and SQL
 
@@ -276,7 +338,7 @@ Committed links must make sense to anyone who clones from GitHub. So a committed
 
 ## Keeping track
 
-Keep one project memory file per solution: each component's kind, action, package, stage, thread link, and any open finding. Update it whenever a stage changes. The person reads the threads, so this is your index, not a report.
+Keep one project memory file per solution: each component's kind, action, package, stage, thread link, and any open finding, and for a service that's online, its address and version, and any OK to deploy it without asking, in the person's words. Update it whenever a stage changes. The person reads the threads, so this is your index, not a report.
 
 ## Changes other skills need
 
@@ -285,6 +347,7 @@ Listed in `changes-for-other-skills.md` beside this file. Not made here.
 ## Known gaps
 
 - **Shells aren't scoped.** Build and acceptance threads that run commands on the device can read outside their folder. Best effort: a `.claude/settings.json` in each package denying reads of `<solutions>\**`. The only airtight fix is an OS-level one, such as a separate account for builders.
+- **Stored credentials aren't isolated either.** If `deploy-credentials` names a store on the device, any thread with a shell there can probably read it. Keeping them out is an instruction, so give those credentials no more access than a deploy needs.
 - **A review bundle isn't isolation.** A specialist thread scoped to its bundle can still reach other folders through a shell. Until there's a boundary in the operating system, keeping it off the cases is an instruction.
 - **Project-wide folder approvals undo scoping.** If a root, or a folder above one, is approved for the project, a thread can request it without the person seeing a prompt.
 - **Skill scripts:** the planner's review server and spec-component's checker run from `<skills>\…`. A thread may need that folder as well as its own. Skill folders hold no cases.
