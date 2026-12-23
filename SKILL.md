@@ -122,7 +122,7 @@ Every service gets its own spec approval, one per service in that service's own 
 
 4. **Spec each component.** For each `build`/`modify` component of a kind with a contract (see [Contracts by kind](#contracts-by-kind)), start a spec thread that runs spec-component on its package. Then start a spec-reviewer thread on the same package (see [spec-reviewer](#spec-reviewer)), and tell the spec thread its findings are there. The spec thread has them rated and starts on those that don't need the person (see [Agreed findings](#agreed-findings)). Then that thread asks the person to approve the contract, with any findings that wait for them on the same page. Specs for independent components can run in parallel.
 
-5. **Build.** Start a build thread for a component only once everything it calls has an approved spec, or for a library, once its `spec/plan/` is in place. A caller can be built against a mock of a callee's schema before the callee is built. When the build reports done, run spec-reviewer on the code, and tell the build thread its findings are there. It has them rated and fixes those that don't need the person at once. If none need them, go on to acceptance when the fixes are in, without waiting for an approval, and pass the person the thread's short note of what was done.
+5. **Build.** Start a build thread for a component only once everything it calls has an approved spec, or for a library, once its `spec/plan/` is in place. A caller can be built against a mock of a callee's schema before the callee is built. For a service, the brief also carries [the SQL rules](#a-services-sql). When the build reports done, run spec-reviewer on the code, with the commit the build started from in its brief, and tell the build thread its findings are there. It has them rated and fixes those that don't need the person at once. If none need them, go on to acceptance when the fixes are in, without waiting for an approval, and pass the person the thread's short note of what was done.
 
 6. **Acceptance.** Start an acceptance thread on the solution folder. It writes step definitions in `acceptance/` and runs the cases against the built packages. It reports failures to the person in its own thread, with the case and the statement. To you it reports only requirement keys and package names. See [Failures](#failures).
 
@@ -170,7 +170,7 @@ When a holdout case fails, the person decides whether the case, the statement or
 v0 of spec-reviewer is the conformance reviewer: a fresh thread on the package folder, never the author's, which sees `spec/` and the code but never cases. It reports findings only. When there are none, it says "none" and nothing else, because the person's attention is the scarce thing.
 
 - **Spec mode (any contract, before the person approves):** does the spec serve every slice in `spec/plan/`, without letting one solution's slice decide another's? Every incoming connection's `uses` exists as an operation, nothing contradicts `does-not` or a no-go, and nothing appears that no requirement asks for. spec-component's checker covers coverage mechanically, so this reviews the judgement checks spec-component otherwise grades itself.
-- **Code mode (after a build):** do the handlers do what the spec says? Every operation's `@allow`, `@effect`, errors and rules; lifecycle transitions; sensitivity and tenancy. For a library or script, check against `spec/plan/` and its README instead.
+- **Code mode (after a build):** do the handlers, and the service's SQL schema and migrations, do what the spec says? Every operation's `@allow`, `@effect`, errors and rules; lifecycle transitions; sensitivity and tenancy; and what the tables store and enforce. For a library or script, check against `spec/plan/` and its README instead.
 - A finding about the code goes back to the build thread. A finding about the spec goes to the spec thread. A finding about the plan becomes a finding in `findings/`. Each is worked on only once it's agreed, by the person or by its rating (below).
 
 ### Agreed findings
@@ -234,6 +234,14 @@ Every brief has:
 A specialist review thread is the exception to these: its brief gives the bundle and nothing else (see [Review attention](#review-attention)).
 
 For package-side threads, add: "You must not read anything under `<solutions>` (give the actual path). If you see a Given/When/Then case anywhere, stop and tell the person."
+
+### A service's SQL
+
+Put this in a service's build brief, as is. spec-reviewer checks the same things, from its own `references/sql.md`:
+
+> Put all SQL that creates or changes tables in migrations: `.sql` files directly in `migrations/`, named so they sort in the order they run (`0001-initial.sql`). The deploy runs each in a transaction of its own and sets up logins, grants and the `idempotency_key` table itself, so a migration has no `BEGIN` or `COMMIT`, nothing that can't run in a transaction, no grants, no `SECURITY DEFINER` function, and doesn't create that table. Never edit, rename or remove a migration an earlier build committed, not even to add a comment: the deploy refuses it. Old ones stay without markers if they have none.
+>
+> Mark new SQL with the spec item it implements, in a comment on the line above it, such as `-- @spec(entities.booking.rules.no-overlap)`: each entity's table (`entities.<entity>`), the unique constraint for an identity (`entities.<entity>.identity`), each constraint, trigger or domain that enforces a rule (`entities.<entity>.rules.<rule>`, `scalars.<scalar>.rules.<rule>`, `value-types.<value-type>.rules.<rule>`), and each list of allowed values (`entities.<entity>.lifecycles.<lifecycle>`, `entities.<entity>.properties.<property>`). Mark a statement that changes or drops one of these with the item it's changed for, or, if the spec no longer has that item, the nearest item above it that's still there.
 
 ## Links between repos
 
