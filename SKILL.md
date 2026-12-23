@@ -99,7 +99,8 @@ The planner stays generic, so this table lives here, not in the planner.
 | `library` | `build`, `modify` | Contract (spec-component) → spec-reviewer on the contract → **the person approves this library's contract** → build → spec-reviewer on the code → acceptance |
 | `script` | `build`, `modify` | Contract (spec-component) → spec-reviewer on the contract → **the person approves it** → build from `spec/plan/` plus the contracts it calls → acceptance |
 | `skill` | `build`, `modify` | Contract (spec-component) → build (skill-creator if the person wants it) → acceptance. The folder is `<skills>\<name>\`, not under `<packages>`. |
-| `ui`, `workflow` | any | Not decided. Stop and ask the person. |
+| `ui` | `build`, `modify` | Contract (spec-component), behaviour only → spec-reviewer on the contract → **the person approves it** → build against fakes of what it calls → spec-reviewer on the running UI, in a real browser → acceptance |
+| `workflow` | any | Not decided. Stop and ask the person. |
 | any | `reuse`, `external` | No thread. Callers still get the contract copied in if one exists. |
 
 ## Contracts by kind
@@ -122,7 +123,7 @@ Every service gets its own spec approval, one per service in that service's own 
 
 4. **Spec each component.** For each `build`/`modify` component of a kind with a contract (see [Contracts by kind](#contracts-by-kind)), start a spec thread that runs spec-component on its package. Then start a spec-reviewer thread on the same package (see [spec-reviewer](#spec-reviewer)), and tell the spec thread its findings are there. The spec thread has them rated and starts on those that don't need the person (see [Agreed findings](#agreed-findings)). Then that thread asks the person to approve the contract, with any findings that wait for them on the same page. Specs for independent components can run in parallel.
 
-5. **Build.** Start a build thread for a component only once everything it calls has an approved spec, or for a library, once its `spec/plan/` is in place. A caller can be built against a mock of a callee's schema before the callee is built. For a service, the brief also carries [the marker and SQL rules](#a-services-markers-and-sql). When the build reports done, run spec-reviewer on the code, with the commit the build started from in its brief, and tell the build thread its findings are there. It has them rated and fixes those that don't need the person at once. If none need them, go on to acceptance when the fixes are in, without waiting for an approval, and pass the person the thread's short note of what was done.
+5. **Build.** Start a build thread for a component only once everything it calls has an approved spec, or for a library, once its `spec/plan/` is in place. A caller can be built against a mock of a callee's schema before the callee is built. For a service, the brief also carries [the marker and SQL rules](#a-services-markers-and-sql), and for a UI, [the marker and running rules](#a-uis-markers-and-how-to-run-it). When the build reports done, run spec-reviewer on the code, with the commit the build started from in its brief, and tell the build thread its findings are there. It has them rated and fixes those that don't need the person at once. If none need them, go on to acceptance when the fixes are in, without waiting for an approval, and pass the person the thread's short note of what was done.
 
 6. **Acceptance.** Start an acceptance thread on the solution folder. It writes step definitions in `acceptance/` and runs the cases against the built packages. It reports failures to the person in its own thread, with the case and the statement. To you it reports only requirement keys and package names. See [Failures](#failures).
 
@@ -170,7 +171,7 @@ When a holdout case fails, the person decides whether the case, the statement or
 v0 of spec-reviewer is the conformance reviewer: a fresh thread on the package folder, never the author's, which sees `spec/` and the code but never cases. It reports findings only. When there are none, it says "none" and nothing else, because the person's attention is the scarce thing.
 
 - **Spec mode (any contract, before the person approves):** does the spec serve every slice in `spec/plan/`, without letting one solution's slice decide another's? Every incoming connection's `uses` exists as an operation, nothing contradicts `does-not` or a no-go, and nothing appears that no requirement asks for. spec-component's checker covers coverage mechanically, so this reviews the judgement checks spec-component otherwise grades itself.
-- **Code mode (after a build):** do the handlers, and the service's SQL schema and migrations, do what the spec says? Every operation's `@allow`, `@effect`, errors and rules; lifecycle transitions; sensitivity and tenancy; and what the tables store and enforce. For a library or script, check against `spec/plan/` and its README instead.
+- **Code mode (after a build):** do the handlers, and the service's SQL schema and migrations, do what the spec says? Every operation's `@allow`, `@effect`, errors and rules; lifecycle transitions; sensitivity and tenancy; and what the tables store and enforce. For a UI, drive it in a real browser and try every screen, state, action and failure in its contract, so this thread runs on the device with a browser it can script. For a library or script, check against `spec/plan/` and its README instead.
 - A finding about the code goes back to the build thread. A finding about the spec goes to the spec thread. A finding about the plan becomes a finding in `findings/`. Each is worked on only once it's agreed, by the person or by its rating (below).
 
 ### Agreed findings
@@ -227,7 +228,7 @@ Every brief has:
 - **Do:** the stage, the skill to run, and the component key.
 - **Second folder,** only for plan-side threads: the reviewer's folder.
 - **Read:** `spec/plan/` (package side), or the specific plan files (plan side).
-- **Never request another folder.** If the work seems to need one, stop and tell you why.
+- **Never request another folder.** If the work seems to need one, stop and tell you why. A temporary folder a UI's reviewer makes for its browser scripts is fine.
 - **Report once, at the end of the pass:** findings and approvals for the person go out together as one list (see [Keeping review from blocking](#keeping-review-from-blocking)). Stop early only when the stage can't continue at all.
 - **Report to the coordinator in this shape:** status (done, blocked on the person, or finding), the files written, and for plan-side threads, nothing from `spec/requirements/`.
 
@@ -248,6 +249,20 @@ Put this in a service's build brief, as is. spec-reviewer checks the same things
 > In the handlers and the code they call, older handlers included, mark: each operation's handler (`schema.Mutation.<operation>` or `schema.Query.<operation>`), the code that runs a transition, or each operation's handler when they share a helper (`entities.<entity>.lifecycles.<lifecycle>.transitions.<transition>`), each check, query condition or lock that enforces a rule (`entities.<entity>.rules.<rule>`, `scalars.<scalar>.rules.<rule>`, `value-types.<value-type>.rules.<rule>`, with `<package>:` in front for another package's), the code that turns an identity clash into its error (`entities.<entity>.identity`), and the code that works out a definition (`entities.<entity>.definitions.<definition>`) or a calculated property (`entities.<entity>.properties.<property>`).
 >
 > In new migrations, mark: each entity's table (`entities.<entity>`), the unique constraint for an identity, each constraint, trigger or domain that enforces a rule, each generated column for a calculated property, and each list of allowed values (`entities.<entity>.lifecycles.<lifecycle>`, `entities.<entity>.properties.<property>`). Mark a statement that changes or drops one of these with the item it's changed for, or, if the spec no longer has that item, the nearest item above it that's still there.
+
+### A UI's markers and how to run it
+
+Put this in a UI's build brief, as is. spec-reviewer checks the same things, from its own `references/markers.md` and `references/ui.md`. How a UI is built (framework, state, libraries) isn't in the contract: if the person's conventions for that aren't in instructions the build thread already reads, attach them.
+
+> `spec/ui.yaml` says what the UI does, not how it looks. Choose plain, readable looks yourself, and don't ask about them. Follow the person's conventions for how it's built.
+>
+> Name what each piece of code implements with a `@spec(<item>)` marker, in a comment on the line above it (a doc comment does, and in JSX `{/* @spec(...) */}`), one marker per item: the component that is each screen (`ui.screens.<screen>`), the code that shows each thing and each state (`ui.screens.<screen>.shows.<name>`, `ui.screens.<screen>.states.<state>`), the code that carries out each action, not only the button that starts it (`ui.screens.<screen>.actions.<action>`), and the code that makes each rule true (`ui.screens.<screen>.rules.<rule>`, `ui.everywhere.<rule>`). Every item in the contract ends up with at least one.
+>
+> A reviewer will drive the UI in a real browser, with no access to a real service. So give the package a fake of everything it calls, built from `spec/contracts/`, and have the README say how to start the UI against it with one command, and how to get each state and error out of it. Every action can be done with the keyboard, and every control has a role and a name.
+>
+> The reviewer also checks, and so should you: it works at a phone's width and a desktop's, with long text and with many records; doing an action twice quickly sends it once; and the browser's console shows no errors. Markers in tests don't count.
+>
+> Before you report done, try every screen, state, action and failure in the contract in a browser yourself.
 
 ## Links between repos
 
