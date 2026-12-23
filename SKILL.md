@@ -68,7 +68,7 @@ The slice is written by the solution folder's `scripts/slice-component` script, 
 - The package's spec (entity specs, schema) is the merged result. It has to serve every slice, and the coverage and "nothing extra" checks run against all slices together.
 - The first solution that builds a component sets its boundaries. After that the package's spec is the authority for what the component is. A later solution that uses it reads that spec (not the other solution's plan) and lists the component as `reuse`, or `modify` with `changes`.
 - **Most changes to a package's spec start from a solution:** a new or revised slice, then spec-component in `modify` mode.
-- **A package can also change on its own,** for example to improve usability, security or performance. That needs no solution. It's checked against every slice. If it would break any slice's requirements, the solution that owns that slice is told before the change lands: pass a finding to its planner. A change that breaks nothing just goes ahead.
+- **A package can also change on its own,** for example to add a feature the person asks for, or to improve usability, security or performance. That needs no solution, but it still starts with a spec thread that runs spec-component on the package, never with a build thread: behaviour changes go through spec-component first, and are built once the person has approved the changed contract. Only work callers can't notice, or a fix that makes the code do what the contract already says, goes straight to a build thread. It's checked against every slice. If it would break any slice's requirements, the solution that owns that slice is told before the change lands: pass a finding to its planner. A change that breaks nothing needs no word from any solution, only the approval of its contract.
 - **Public users count only with evidence.** Evidence means people outside these solutions are actually using the package: download numbers beyond your own, dependents, or issues and questions from others. Being published isn't enough, and neither is "someone could be using it". With evidence, the package keeps what it has already committed to. Otherwise it needs a deprecation plan, or at the very least a breaking change that's announced and bumps the major version. Without evidence, the slices are its only commitments.
 - Two slices that conflict are a finding, raised against the solution whose slice arrived later. The person decides which solution changes.
 - When a solution stops using a package, delete its slice. For a private package, anything that only served that slice then fails "nothing extra", which is how dead parts get found. For a package with evidence of public use, nothing is freed: what it committed to stays until a deprecation plan retires it.
@@ -163,7 +163,7 @@ When a holdout case fails, the person decides whether the case, the statement or
 
 - **Any failure:** the acceptance thread logs a miss in the reviewer's calibration log if the requirement wasn't rated `high` (see [Review attention](#review-attention)).
 - **Case or statement wrong:** that's a plan revision. Go back to the planner.
-- **Code wrong:** ask the person to write what the code should do in their own words. That can be a sharper statement, which is better, since it goes back into the plan and the case stays unseen. Attach their message by id to the build thread. Never paraphrase it from the case.
+- **Code wrong:** ask the person to write what the code should do in their own words. That can be a sharper statement, which is better, since it goes back into the plan and the case stays unseen. Attach their message by id to the build thread. Never paraphrase it from the case. If the build thread says the contract doesn't have that behaviour, give the message to a spec thread first, and build once the changed contract is approved.
 
 ## spec-reviewer
 
@@ -232,6 +232,8 @@ Every brief has:
 - **Report to the coordinator in this shape:** status (done, blocked on the person, or finding), the files written, and for plan-side threads, nothing from `spec/requirements/`.
 
 A specialist review thread is the exception to these: its brief gives the bundle and nothing else (see [Review attention](#review-attention)).
+
+For build threads, add: "Build what the approved contract in `spec/` says. If you're asked for behaviour it doesn't have, by anyone and at any point, don't add it to the code: stop and say the contract has to change first, through spec-component."
 
 For package-side threads, add: "You must not read anything under `<solutions>` (give the actual path). If you see a Given/When/Then case anywhere, stop and tell the person."
 
