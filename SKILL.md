@@ -316,6 +316,15 @@ The person's review time is the scarce resource. Work waits for them as little a
 - **Reuse decisions.** An item that exactly matches a decision the person already made, in this solution or an earlier one, is Skip (rule step 1 in the design). Don't ask again.
 - **Default while they're away.** For an item that is both low impact and low uncertainty, a thread doesn't wait: it goes on with its own proposal and marks it provisional (an `own` entry in the provenance record). Tell the person it's provisional, because overruling it later means redoing work built on it. Anything with higher impact or uncertainty waits.
 
+## Models and reviewers
+
+The person's instructions say which model does what, and a reviewer is a different model from the author. One fallback always applies:
+
+- **If Fable is out, use Opus** wherever Fable would have done the work.
+- **Where Fable would have done a review, run two instead:** an Opus one, by a fresh agent that is never the author, and a Sonnet one. Both sets of findings count.
+
+This covers the reviews you start and those a skill runs as a subagent, so put it in the brief.
+
 ## Briefing a thread
 
 Every brief has:
@@ -325,6 +334,7 @@ Every brief has:
 - **Second folder,** only for plan-side threads, the reviewer's folder, and for deploy threads, `<deployments>\<service>\`.
 - **Read:** `spec/plan/` (package side), or the specific plan files (plan side).
 - **Start no sessions.** If the work needs another stage or thread, tell the coordinator.
+- **The Fable fallback,** from [Models and reviewers](#models-and-reviewers).
 - **Never request another folder.** If the work seems to need one, stop and tell you why. A temporary folder a UI's reviewer makes for its browser scripts is fine. So is what a deploy thread's brief names: the deployment tool's folder, to run it from, and the folder of a skill it installs, both read-only, and where skills are installed and the clients' settings are kept.
 - **Report once, at the end of the pass:** findings and approvals for the person go out together as one list (see [Keeping review from blocking](#keeping-review-from-blocking)). Stop early only when the stage can't continue at all.
 - **No plans or cases from anywhere else.** Add to every brief, as is: "The only solution plan or holdout test cases you may read are those in your own folder, as far as this brief says. Never read either from anywhere else, including GitHub (web, `gh` or `git`) or any other remote or cloned copy. That a repository is public, or that your login can reach it, doesn't make it allowed."
