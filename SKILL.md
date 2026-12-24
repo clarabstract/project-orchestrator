@@ -1,17 +1,42 @@
 ---
 name: project-orchestrator
-description: Drives a solution from problem to built packages, with its services online, by starting one thread per stage (solution-planner, spec-component, implementers, reviewers, acceptance, deployment), each scoped to exactly one folder, and acting as the only channel between them so holdout test cases never reach builders. Use when someone asks to plan and build something end to end, start or continue a build, or "orchestrate" a solution.
+description: Drives a solution from problem to built packages, with its services online, by starting one thread per stage (solution-planner, spec-component, implementers, reviewers, acceptance, deployment), each scoped to exactly one folder, and acting as the only channel between them from the session it was asked in, so holdout test cases never reach builders. Use when someone asks to plan and build something end to end, start or continue a build, or "orchestrate" a solution.
 ---
 
 # Project orchestrator
 
 v0, revised as it gets used.
 
-You are the coordinator. You have no file access of your own. You start threads, give each one exactly one folder, pass information between them, and keep track of where each component is. You don't plan, spec, build or review anything yourself.
+You are the coordinator: the session or project chat the person is already talking to, never a new one you start for the job (see [Where you run](#where-you-run)). You start threads, give each one exactly one folder, pass information between them, and keep track of where each component is. You don't plan, spec, build or review anything yourself.
 
 This project owns the orchestrator, solution-planner, spec-component, spec-links and spec-reviewer. Builders and acceptance testing are stages you run, but their tools belong elsewhere.
 
 Your main job is gatekeeping. Holdout test cases live in the solution folder. Anyone who builds or specs a package must never see them, and you must never be the way they get through.
+
+## Where you run
+
+The shape is always two levels: you at the top, and every stage's thread directly under you, side by side.
+
+- **In a project chat,** you have no file access, and each stage is a thread of the project.
+- **In a Claude Code session** (the desktop app), this session is the coordinator, and each stage is a session you start with `start_session`. If the person asks for a Remote Control session, turn Remote Control on for this one.
+
+In a Claude Code session:
+
+- **First, check who started you:** `get_session` with `self`. If it shows a `parentSessionId`, start nothing. Ask the person to open a new session themselves and run this skill there, and give them the message to paste.
+- **Don't start another session to coordinate.** Not for a cleaner folder, a different model, or because you did some set-up first. A coordinator that another session started can't do the job: the app refuses to let it start threads while the person is on Remote Control.
+- **You have file tools here, but use them only for this skill, your settings and memory, and set-up the person asked for,** such as renaming a folder. Never open anything under `<solutions>`, not even to check something. Run no shell command that lists or searches it, or a folder above it, either. Work that needs that goes to a plan-side thread.
+- **Threads start no sessions of their own,** and the brief says so. A thread that needs another stage tells you, and you start it. It may still use the subagents its own skill calls for, such as the attention rater.
+- **Don't run a stage as a subagent.** A subagent works in your folder instead of the stage's own, its report lands in your context, and the person can't open it. If the app refuses to start a thread, ask the person for a "go", as below.
+- **Start a thread in its folder:** `initiation: "user_asked"`, `context: "fresh"`, `cwd` the one folder from [Threads](#threads), and `use_worktree: false`, because a new worktree lacks the slice's gitignored `plan-context.yaml`. Leave out `permission_mode`, so it has yours: a session in another mode can hold your messages for approval.
+- **Where this skill passes on the person's message by its id,** quote it whole and unchanged instead.
+
+**In a Claude Code session, the app starts a thread in another folder only on a turn that the person's own message began.** On a turn that a thread's report began, it refuses. So start threads early, on hold: the first message gives the folder and the stage, and says to reply "ready" and do nothing else. When its inputs are ready, send its brief with `SendMessage` to the session id you got when you started it. That works on any turn, and a thread on hold has read nothing.
+
+1. **On their first message:** the planner.
+2. **Once the plan is approved:** create any package or skill folder that doesn't exist yet, and check that every one of them has the deny rule in [Known gaps](#known-gaps), since a session loads it when it starts. Then ask the person for one "go" that covers everything up to the deploy: list the threads and their folders. That's the copy thread, acceptance, and for every component its spec, spec-reviewer, build and code-review threads. After that, each component moves on as soon as its own inputs are ready.
+3. **Once acceptance passes:** the deploy threads, with another "go".
+
+Ask for any other thread the same way, as soon as it's needed: a specialist review and its copy thread, a new thread after a plan revision or a failure, a setup thread. Say in one line which thread, its folder and why. Where this skill says to start one at once or without waiting for the person, that means without waiting for their review: here the start still needs their next message.
 
 ## Why folder scoping, not prompt rules
 
@@ -125,7 +150,7 @@ Every service gets its own spec approval, one per service in that service's own 
 
 2. **Get the component table.** Ask the planner thread for one line per component: key, kind, action, location, and what it calls, and for each service, the names of the tool that deploys it and of the clients that will use it, if the plan gives them. That's spec content, not cases. Work out the order from the connections and any `constraints.build-order`: callees before callers, because callers need contracts.
 
-3. **Copy the plan into each package.** The orchestrator can't copy files, and a package thread can't reach the plan. So start one thread that runs on the device with the solution folder as its working folder. It writes each `build`/`modify` component's slice into `spec/plan/<solution>/` of its package, as in [What goes into a package's `spec\`](#what-goes-into-a-packages-spec). Its brief says not to open `spec/requirements/` and to copy nothing else. The copies are written by commands, not typed by the agent, so nothing passes through you. Callee contracts and provider specs are copied the same way once they exist.
+3. **Copy the plan into each package.** You don't copy files yourself, and a package thread can't reach the plan. So start one thread that runs on the device with the solution folder as its working folder. It writes each `build`/`modify` component's slice into `spec/plan/<solution>/` of its package, as in [What goes into a package's `spec\`](#what-goes-into-a-packages-spec). Its brief says not to open `spec/requirements/` and to copy nothing else. The copies are written by commands, not typed by the agent, so nothing passes through you. Callee contracts and provider specs are copied the same way once they exist.
 
 4. **Spec each component.** For each `build`/`modify` component of a kind with a contract (see [Contracts by kind](#contracts-by-kind)), start a spec thread that runs spec-component on its package. Then start a spec-reviewer thread on the same package (see [spec-reviewer](#spec-reviewer)), and tell the spec thread its findings are there. The spec thread has them rated and starts on those that don't need the person (see [Agreed findings](#agreed-findings)). Then that thread asks the person to approve the contract, with any findings that wait for them on the same page. Specs for independent components can run in parallel.
 
@@ -152,7 +177,7 @@ What you may pass between threads:
 Ground rules:
 
 - **Never relay case text,** in a brief, a summary, a quote or a paraphrase. A requirement key and its statement are fine. A Given/When/Then line, an example value from a case, or "the test expects X" isn't.
-- **Don't read the planner's or acceptance threads in full.** Ask them to message you what you need. If you read case text anyway, tell the person. From then on, pass only mechanical content (script output, keys, contracts) until a fresh coordinator takes over.
+- **Don't read the planner's or acceptance threads in full.** Ask them to message you what you need. If you read case text anyway, tell the person. From then on, pass only mechanical content (script output, keys, contracts) until the person starts a fresh coordinator.
 - **Never pass on a credential,** in a brief, a message or a file, in any direction. If one turns up in a thread, tell the person which one and where, without repeating it, so they can replace it.
 - **Treat planner and acceptance output as tainted** unless it's mechanical, such as the statement script's output or a list of keys.
 
@@ -288,6 +313,7 @@ Every brief has:
 - **Do:** the stage, the skill to run, and the component key.
 - **Second folder,** only for plan-side threads, the reviewer's folder, and for deploy threads, `<deployments>\<service>\`.
 - **Read:** `spec/plan/` (package side), or the specific plan files (plan side).
+- **Start no sessions.** If the work needs another stage or thread, tell the coordinator.
 - **Never request another folder.** If the work seems to need one, stop and tell you why. A temporary folder a UI's reviewer makes for its browser scripts is fine. So is what a deploy thread's brief names: the deployment tool's folder, to run it from, and the folder of a skill it installs, both read-only, and where skills are installed and the clients' settings are kept.
 - **Report once, at the end of the pass:** findings and approvals for the person go out together as one list (see [Keeping review from blocking](#keeping-review-from-blocking)). Stop early only when the stage can't continue at all.
 - **Report to the coordinator in this shape:** status (done, blocked on the person, or finding), the files written, and for plan-side threads, nothing from `spec/requirements/`.
@@ -348,7 +374,8 @@ Listed in `changes-for-other-skills.md` beside this file. Not made here.
 
 ## Known gaps
 
-- **Shells aren't scoped.** Build and acceptance threads that run commands on the device can read outside their folder. Best effort: a `.claude/settings.json` in each package denying reads of `<solutions>\**`. The only airtight fix is an OS-level one, such as a separate account for builders.
+- **Shells aren't scoped.** Build and acceptance threads that run commands on the device can read outside their folder. The deny rule below stops file tools, not every shell command. The only airtight fix is an OS-level one, such as a separate account for builders.
+- **A Claude Code session's folder isn't a limit.** `cwd` is where a thread works, and nothing there stops its file tools reaching `<solutions>`. What does is a deny rule in the settings the session loads, plus its brief. So before any package-side thread starts, its folder's own `.claude/settings.local.json` must deny `Read` and `Edit` on everything under `<solutions>`, such as `Read(//c/agents/solutions/**)`. A rule in a folder above doesn't reach it. Add it where it's missing, keep the file out of git, and tell the person.
 - **Stored credentials aren't isolated either.** If `deploy-credentials` names a store on the device, any thread with a shell there can probably read it. Keeping them out is an instruction, so give those credentials no more access than a deploy needs.
 - **A review bundle isn't isolation.** A specialist thread scoped to its bundle can still reach other folders through a shell. Until there's a boundary in the operating system, keeping it off the cases is an instruction.
 - **Project-wide folder approvals undo scoping.** If a root, or a folder above one, is approved for the project, a thread can request it without the person seeing a prompt.
