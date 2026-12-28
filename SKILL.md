@@ -296,14 +296,37 @@ The attention rater decides what a person reviews. It's its own skill, `attentio
 Your part:
 
 - **Misses reach someone who logs them.** A miss is an acceptance failure, finding or bug traced to an item rated below Review. The plan-side thread that traces it writes the entry: acceptance for failures, the planner for findings and bugs. You make sure each failure or finding reaches one of them. To log one, the thread runs `node <attention-rater>/scripts/calibration-log.mjs miss --reviewers-root <root> --reviewer <name> --scope <solution-or-package> --skill <skill> --item <ref> --level <maybe|skip> --source <acceptance|finding|bug> --what "<one line, no case text>"`. It does this when the item was rated Maybe or Skip in that folder's `review/attention.json`.
-- **Review records are committed by the thread that changes them.** The provenance record, the ratings, the reviewer's ticks file (their "cases reviewed" ticks) and, in a solution folder, the reviewer's answers are kept in git; the review page writes some of them and never commits. The planner and spec threads commit them as their skills say. Any other thread that applies a review's answers in a package, such as a build thread after a code review, runs `node <spec-component>/scripts/commit-records.mjs <package>` before it reports. The copy thread runs `node <spec-component>/scripts/commit-records.mjs --kind plan <solution folder>` before it writes any slice (the same script: there is only the one, and solution-planner's `scripts/commit-records.mjs` just runs it), because the person may have ticked "cases reviewed" on the page after the planner thread ended, and nothing else would commit those ticks. A thread's report says what that command printed. If it printed `NO-HISTORY`, tell the person once that the folder's plan or contract and its records have no history.
-- **Specialist review:** when the rater sends items to a specialist named in the profile, you pass it what it needs. It's barred from solution and package folders entirely, with no exception for any file:
-    1. The planner or spec thread tells you which items are routed to whom, by reference.
-    2. A copy thread fills a new `<bundles>\<name>\` by command. From a plan: its `spec/solution-spec` file (the draft, before approval) and what `node <solution-planner>/scripts/print-statements.mjs <solution folder>` prints: the statements, drafts included, never a case. If that fails, stop; never copy the requirement files instead. From a package: `spec/` and the code. From either, `review/attention.json`, and nothing else from `review/` (findings to judge go in the brief, with their ratings), `findings/`, `spec/requirements/` or `acceptance/`.
-    3. Start the specialist thread on that bundle alone. The brief names the items, and carries any finding to judge and, attached by id, any message of the person's that decides something in them. It gives no path but the bundle's.
+- **Review records are committed by the thread that changes them.** The provenance record, the ratings, the reviewer's ticks file (their "cases reviewed" ticks) and, in a solution folder, the reviewer's answers are kept in git; the review page writes some of them and never commits. The planner and spec threads commit them as their skills say. Any other thread that applies a review's answers in a package, such as a build thread after a code review, runs `node <spec-component>/scripts/commit-records.mjs <package>` before it reports. The copy thread runs `node <solution-planner>/scripts/commit-records.mjs <solution folder>` before it writes any slice, because the person may have ticked "cases reviewed" on the page after the planner thread ended, and nothing else would commit those ticks. Each script is for its own kind of folder: never run spec-component's on a solution folder. The copy thread runs it plain, never with `--show-verdicts` or `--with-text`: those are for someone who may read the words, and the words can describe a weakness that's still open. A thread's report says what the command printed. Lines that start with `HELD` are normal. If it printed `NO-HISTORY`, tell the person once that the folder's plan or contract and its records have no history.
+- **Specialist review:** when the rater sends items to a specialist named in the profile, you pass it what it needs. "Specialist review" in the attention-rater skill has the rules. It's barred from solution and package folders entirely, with no exception for any file:
+    1. The planner or spec thread tells you which items are routed to whom, by reference, and which model wrote them.
+    2. A copy thread fills a new `<bundles>\<name>\` by command, never by retyping, with nothing but these:
+        - **From a plan:** its `spec/solution-spec` file (the draft, before approval) and what `node <solution-planner>/scripts/print-statements.mjs <solution folder>` prints: the statements, drafts included, never a case. If that fails, stop. Never copy the requirement files instead.
+        - **From a package:** `spec/` and the code as they are now, with [the command below](#filling-a-bundle-from-a-package). It leaves out the repository's history, whatever git ignores, every link, and every `review/`, `findings/`, `spec/requirements/` and `acceptance/` folder, however deep. Of what git ignores, only each slice's `plan-context.yaml` goes in. Where the package shares its folder with its plan, the statements are printed as for a plan.
+        - **From either:** `review/attention.json`, and nothing else from `review/`. Findings to judge go in the brief, with their ratings.
+    3. Start the specialist thread on that bundle alone, on a different model from the one that wrote the items whenever one is available. It can't choose its own, and a model tends to miss what it would have got wrong itself. The brief names the items, and carries any finding to judge and, attached by id, any message of the person's that decides something in them, both checked for case text first. It gives no path but the bundle's. Add to it: "If you see a requirement's test case, stop and say so. Made-up ones in a package's examples or its own tests don't count, but one you can't tell from a real one does."
     4. It returns its decisions, reasons and what it checked. Pass them as written to the planner or spec thread, which records them in the provenance record and commits it. If it can't record them as final without the person's OK, it records them as `needs-approval` (the attention-rater skill's provenance format), so the review page says so. If the planner sends an item back because a component's contract already covers its wording, pass the item and that contract line to the same specialist thread, once, and its answer back. Once the decisions are recorded, have the bundle deleted.
+    5. If it says that it saw a case, use nothing it decided in that run. Have the bundle deleted, find out with the copy thread how the case got in, and start over with a new bundle and a new thread.
 
   The profile says which specialists **decide alone**, and the attention-rater skill's "Specialist review" says what that means: the decision stands for the whole item, policy half included, and nothing waits for the person except what it hands back. Any other specialist approves nothing on the person's behalf, and the policy and usability half still goes to the person. What a specialist can't decide goes back to the person.
+
+#### Filling a bundle from a package
+
+In Git Bash, or any shell with GNU tools, from the package's folder. The bundle's folder exists and is empty:
+
+```sh
+git ls-files -z -co --exclude-standard |
+  grep -zivE '(^|/)(review|findings|acceptance|spec/requirements)/' |
+  while IFS= read -r -d '' f; do
+    if [ -f "$f" ] && [ ! -L "$f" ]; then printf '%s\0' "$f"; fi
+  done |
+  tar --null --no-recursion -T - -cf - | tar -xf - -C "<bundle>"
+for f in spec/plan/*/plan-context.yaml; do
+  if [ -f "$f" ]; then cp --parents "$f" "<bundle>"; fi
+done
+mkdir -p "<bundle>/review" && cp review/attention.json "<bundle>/review/"
+```
+
+Then list the bundle's files by name and check that none is in a folder that has to stay out. A package that isn't in a git repository can't be copied this way, because nothing says what to leave out: stop and say so.
 
 ### Keeping review from blocking
 
