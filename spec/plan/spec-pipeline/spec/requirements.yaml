@@ -1,0 +1,126 @@
+# Requirement statements of the spec-pipeline solution, as its
+# statement script prints them. Statements only, never cases.
+approve:
+  before-next-stage: >
+    No component is specified from a plan that isn't approved, or
+    built from a contract that still holds something the reviewer
+    has to decide. A contract with nothing for them to look at goes
+    ahead, and they are told, once its review is finished and
+    nothing in it waits for a specialist. One component's approval
+    never counts for another.
+  behaviour-through-contract: >
+    Behaviour a user or a caller could notice is never added to code
+    before the contract says it, whoever asks for it.
+integrations:
+  problem-to-working-solution: >
+    A problem someone describes ends as working components that pass
+    their test cases, with every service that should be online
+    reachable by the apps that use it.
+  workflow-in-service: >
+    A plan that needs work done with nobody there ends with a
+    workflow on its schedule. It counts as finished only after a run
+    that its schedule started has done its work. For a workflow that
+    runs rarely, one start can be brought forward for this.
+  wrong-plan-gets-fixed: >
+    A mistake in the plan found while a component is being specified
+    or built stops the work that found it, reaches the plan and is
+    settled there. Until then no new work starts on the components
+    it touches or those that rely on them, and the others carry on.
+    What was held back then starts from the corrected plan.
+online:
+  asks-first: >
+    Nothing is put online on the person's accounts, or set to run by
+    itself, without their yes. A yes to later updates never covers
+    deleting stored data, replacing a credential, changing a
+    service's address, or letting a workflow reach, decide or change
+    more than before.
+  credentials-unseen: >
+    Credentials never go in a brief, message or file. The person
+    enters them in the service's or setup tool's own prompt, and one
+    that a service makes during setup goes straight to where
+    credentials are kept, without being shown. Agents are told never
+    to read or print any. One pasted in a chat counts as leaked:
+    agents don't use or repeat it, and ask the person to replace it.
+    This is a rule agents are given, not a barrier. An agent running
+    under the person's account could still read a credential stored
+    on that computer.
+review:
+  independent-of-author: >
+    Whoever wrote a plan, a contract or code never reviews it, and
+    no agent rates how much of its own work the reviewer should see.
+    The review comes before the reviewer is asked to decide, and is
+    done by a different model from the author's whenever one is
+    available.
+  questions-together: >
+    An agent that needs answers from the person asks everything it
+    can at once, each question with a suggested answer. It holds
+    back only a question that depends on another's answer.
+  ratings-learn: >
+    Later ratings for a reviewer take into account the ratings they
+    corrected, and the mistakes found in something rated as not
+    worth a look, whether it was in a plan, a contract or code.
+  rounds-end: >
+    Reviewing a plan or a component comes to an end. Fixes get one
+    follow-up review, unless they only made the wording clearer.
+    There is another only when the last fixes were for a problem of
+    medium severity or more, or changed what people get, what is
+    stored or who can do what. Small problems left as they are hold
+    nothing up, and are offered to the reviewer in one list now and
+    then.
+  security-goes-to-specialist: >
+    A reviewer can hand security decisions to a specialist, which
+    then makes them without waiting. The reviewer can see afterwards
+    what was decided, why and what was checked. The specialist never
+    overrules them, and hands back only a choice about what people
+    get or a conflict it can't settle.
+  waits-only-where-needed: >
+    Only work that depends on an unanswered decision waits for the
+    reviewer. A question where little is at stake and the agent is
+    fairly sure goes ahead on its own answer, which the reviewer can
+    see is a guess and can change. Everything else carries on.
+setup:
+  any-computer: >
+    The pipeline works on another computer and for another reviewer
+    by changing settings, not the skills.
+  links-portable: >
+    A link from one repository to another makes sense to someone who
+    has only cloned the first, and says what to clone next.
+test-cases:
+  hidden-from-builders: >
+    An agent that specifies, builds or security-reviews a component
+    never learns what the test cases check, so nothing is shaped to
+    pass them. This is a rule agents are given, not a barrier: a
+    command a builder runs could still open a case.
+  person-settles-failures: >
+    The person decides what is wrong if a component fails a test
+    case: the case, the requirement or the code. If the security
+    specialist decided the requirement or agreed with it, and the
+    reviewer has left such cases to specialists, they settle it
+    instead and the person is told the result.
+  security-cases-checked: >
+    The test cases of anything the security specialist decided or
+    agreed with are checked for being too weak, by an agent that
+    didn't write them, before anything is built on them. If the
+    reviewer has left such cases to specialists, that agent has them
+    corrected and the reviewer is asked only if the specialists
+    can't settle them. If not, what it finds goes to the reviewer.
+workflows:
+  limited-reach: >
+    A scheduled workflow is given only the services, operations,
+    files and settings its contract lists, with any extra access a
+    service insists on, and loses them when removed. It is never
+    handed another workflow's credentials or settings, and can't
+    open where any workflow's are stored. What runs workflows never
+    has full rights over the computer, a special right that could
+    lead to them, or use of the person's sign-ins, and nothing is
+    scheduled until that is so. So a workflow that is misled or
+    broken into can't by itself take over the computer, sign in to
+    an account no workflow was given, get the key for messages to
+    the person, or rewrite a stored workflow, its schedule or what
+    runs it. It could still use files given to the others there,
+    disturb them and take their credentials while they run, use
+    whatever asks for no sign-in, and leave something harmful where
+    it may write. A program running as the person isn't held back by
+    this. It could change what is scheduled, get every workflow's
+    credentials, stop the alarm that tells of silent workflows and,
+    at the next set-up, gain full rights.

@@ -1,0 +1,100 @@
+format: https://github.com/clarabstract/solution-planner/blob/v0.5/references/solution-spec-format.md
+solution: spec-pipeline
+
+components:
+  project-orchestrator:
+    kind: skill
+    action: modify
+    purpose: Takes a solution from a problem to working software
+    owns:
+      - which stage runs next for each component
+      - which one folder each stage's thread works in
+      - what may pass from one thread to another
+      - how many reviews a contract or a build gets
+      - offering small problems to the reviewer in one list
+      - having failed security test cases settled by specialists
+      - putting a service online, step by step
+      - where each component of a solution has got to
+      - putting a workflow on its schedule
+      - giving a workflow its access, and withdrawing it
+    does-not:
+      - plan, specify, build or review anything itself
+      - open a solution folder
+      - decide what a failing test case means
+    requirements:
+      - requirements.approve.before-next-stage
+      - requirements.approve.behaviour-through-contract
+      - requirements.test-cases.hidden-from-builders
+      - requirements.test-cases.person-settles-failures
+      - requirements.review.independent-of-author
+      - requirements.review.waits-only-where-needed
+      - requirements.review.rounds-end
+      - requirements.review.ratings-learn
+      - requirements.online.asks-first
+      - requirements.online.credentials-unseen
+      - requirements.review.security-goes-to-specialist
+      - requirements.setup.links-portable
+      - requirements.setup.any-computer
+      - requirements.integrations.problem-to-working-solution
+      - requirements.integrations.wrong-plan-gets-fixed
+      - requirements.test-cases.security-cases-checked
+      - requirements.review.questions-together
+      - requirements.workflows.limited-reach
+      - requirements.integrations.workflow-in-service
+    location: https://github.com/clarabstract/project-orchestrator
+    changes:
+      - starts building a contract with nothing to look at
+      - holds back only the components a plan mistake touches
+      - has specialists settle a failed security test case
+      - keeps test case details out of what it passes to a builder
+      - >
+        tells builders of libraries, scripts and workflows to tag
+        their code
+      - has stages for a workflow, up to its first scheduled run
+    affects: [people who start it]
+    breaking: false
+
+connections:
+  orchestrator-runs-planner:
+    from: components.project-orchestrator
+    to: components.solution-planner
+    uses:
+      - plan or revise a solution
+      - copy a component's part of the plan into its package
+      - print the requirements without their test cases
+    contract-owner: components.solution-planner
+  orchestrator-runs-spec-component:
+    from: components.project-orchestrator
+    to: components.spec-component
+    uses:
+      - write or change a contract
+      - say which findings go ahead
+      - commit review records
+    contract-owner: components.spec-component
+  orchestrator-runs-spec-reviewer:
+    from: components.project-orchestrator
+    to: components.spec-reviewer
+    uses: [review a contract, review a build]
+    contract-owner: components.spec-reviewer
+  orchestrator-logs-misses:
+    from: components.project-orchestrator
+    to: components.attention-rater
+    uses:
+      - log a mistake that got past a low rating
+      - rules for a specialist's review
+    contract-owner: components.attention-rater
+  orchestrator-starts-threads:
+    from: components.project-orchestrator
+    to: components.claude-code
+    uses: [start a thread in a folder, message a thread]
+    contract-owner: components.claude-code
+  orchestrator-clones:
+    from: components.project-orchestrator
+    to: components.github
+    uses: [clone a linked repository]
+    contract-owner: components.github
+  orchestrator-schedules:
+    from: components.project-orchestrator
+    to: components.schedule-workflow
+    uses: [put a workflow on its schedule, check it, take it off]
+    contract-owner: components.schedule-workflow
