@@ -68,6 +68,17 @@ How the work goes:
   in the plan is open, with no finding about one left in any package.
   Until then it says what is missing.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
+- `same-tests-every-run`: a test case becomes test code once, which is
+  committed, and every later run uses that code unchanged. A pass or a
+  fail is what the code says, never a model's reading of the case. The
+  code for a case changes only when the case has changed, the contract
+  has changed how the thing it tests is called, or the code turns out
+  not to do what the case says. Every case that uses it is then run
+  again, and an earlier pass doesn't count. Only what a model runs, as
+  it does a skill, or what no code can judge can come out differently
+  twice: the request or question, the model and the number of tries are
+  then fixed in the code, and the person is told which those are.
+  @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 - `keeps-track`: the project's memory has a file for each solution,
   which says where each of its components has got to. The settings the
   person gave are kept there too, and each yes to later updates, in
@@ -186,9 +197,12 @@ Reviews:
 - `reviews-only-its-own`: a review of a plan, a contract, code or
   security covers this project's own components and how they use the
   ones that another project owns, never those themselves. A suspected
-  problem in one goes to the project that owns it, as a finding, and
-  isn't looked into here. A change that is needed in one is made in
-  that project too.
+  problem in one always goes to the project that owns it, as a
+  finding, and isn't looked into here. This project's own code works
+  around it only when the work can't wait for the fix. A report to
+  anyone outside the person's own projects goes out only once they
+  have seen the text and said yes. A change that is needed in one is
+  made in that project too.
   @spec(partly: "spec-pipeline:requirements.review.rounds-end")
 - `reviews-end`: the first review is of the whole. After the fixes
   there is one follow-up of what changed, unless they only made the
@@ -252,11 +266,12 @@ When something is wrong:
 - `failed-cases-go-to-the-planner`: a failed test case goes from the
   thread that ran it to a planner thread, and never through the
   coordinator, which hears only the requirement's name. There the
-  person decides whether the case, the statement or the code is wrong.
+  person decides whether the case, the statement or the code is wrong,
+  or the test code, which is then corrected to match the case.
   If the security specialist decided the requirement or agreed with
   it, and the reviewer's profile leaves those cases to a test
   specialist, the specialists settle it and the person hears which of
-  the three it was. A fix in the code is reviewed, and the cases are
+  them it was. A fix in the code is reviewed, and the cases are
   run again.
   @spec(spec-pipeline:requirements.test-cases.person-settles-failures)
 - `test-specialist-reports-to-the-planner`: what a test specialist
