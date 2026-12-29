@@ -34,6 +34,8 @@ Every path or personal name a skill uses comes from a setting with a documented 
 3. Step 7: `spec/` may already hold `plan/` and `contracts/`; only the spec's own files must be absent for a `build`.
 4. Checker: done in the draft PR (`--slices`: reads every slice, checks the package's `findings/`, coverage over all slices, refuses a slice that resolves to a solution folder). Contract checks for libraries, scripts and skills not built yet.
 
+5. **Checks that are owed:** a way to mark an entry under `not-checked` in `review/findings.yaml` as owed, with what it waits for, on the coordinator's word, so that `goes-ahead.mjs` doesn't wait for it and `commit-records.mjs` doesn't hold what it's about. Until then the orchestrator tells the thread to carry on.
+
 ## spec-links (mechanical)
 
 0. **Portable links** (Clara, Dec 4): `spec-locations.yaml` values may be git references (`repo`, `ref`, optional `path`) as well as local paths. A gitignored `spec-locations.local.yaml` beside it maps names to local checkouts. Resolution order: local file, then `<checkouts-root>/<repo>` (a setting), then an error naming the repo to clone. Plain-path entries keep working.
