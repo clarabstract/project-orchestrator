@@ -63,10 +63,11 @@ How the work goes:
 - `says-when-done`: a solution is done when every component's test
   cases pass, those that only hold online included, each service that
   should be online is, with its clients connected, each of its
-  workflows has finished a run as `workflow-done-after-a-run` says,
-  no check that a review couldn't make is still owed, and no mistake
-  in the plan is open, with no finding about one left in any package.
-  Until then it says what is missing.
+  workflows has finished a run as `workflow-done-after-a-run` says, no
+  check that a review couldn't make is still owed but one that only
+  real use can make, which is named, and no mistake in the plan is
+  open, with no finding about one left in any package. Until then it
+  says what is missing.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 - `same-tests-every-run`: a test case becomes test code once, which is
   committed, and every later run uses that code unchanged. A pass or a
@@ -216,20 +217,28 @@ Reviews:
   put right, in full when it was a program that couldn't be run. If
   that can't be put right for now, the stage goes on, the person is
   told, and the solution isn't done before the check is made. Where
-  the check is about who can do what, or about losing data, the stage
-  goes on only if the security specialist, or the person where their
-  profile has none or it hands that back, says it may. When a
-  contract, a build or a later change to one would need a fourth
-  review, an agent that didn't write it, on the strongest model
-  available, first works out whether it goes in a circle or needs only
-  a few more, three at most, and the cheapest way to finish it. That
-  is done once, without asking the person, who is told. They are asked
+  nobody finds a safe way to try something, it is still built: the
+  person is told that only real use will show it, isn't asked to
+  accept that, and it holds nothing up. Where the check is about who
+  can do what, or about losing data, the stage goes on only if the
+  security specialist, or the person where their profile has none or
+  it hands that back, says it may. When a contract, a build or a later
+  change to one would need a fourth review, an agent that didn't write
+  it, on the strongest model available, first works out whether it
+  goes in a circle or needs only a few more, three at most, and the
+  cheapest way to finish it. That is done once, without asking the
+  person, who is told. Nothing follows those rounds. They are asked
   only when the cause is theirs to decide, or when a problem of medium
   severity or more is still open after that. Nothing about who can do
   what, or that could lose data, is left open to get it through. Two
   reviews side by side in place of one count as one, and one made
   again doesn't count.
   @spec(partly: "spec-pipeline:requirements.review.rounds-end")
+- `no-testing-by-hand`: the person is never asked to test by hand what
+  a test or a reading of the code can cover. When only a real message
+  would show that something works, one is sent from their own account
+  to that same account without asking. Nothing is sent to anyone else.
+  @spec(partly: "spec-pipeline:requirements.review.waits-only-where-needed")
 - `small-problems-in-one-list`: small problems left as they are hold
   nothing up. When a solution is done, or many have built up, the
   person is offered them in one list, and each only once.
@@ -300,18 +309,17 @@ Putting a service online:
   @spec(partly: "spec-pipeline:requirements.online.asks-first")
 - `checks-it-works-online`: only a version that passed its review and
   its test cases goes online, but for cases that can only be tried
-  there. The first time, and each later time that the change touches
-  who can get in or what they can do, or that can't be ruled out, the
-  person then checks that they can sign in and that someone else
-  can't. Such a version waits until they are there, also under a yes
-  to later ones. Any other time they are told that it wasn't checked.
-  If someone else can get in, or a check that is due can't be made,
-  no client is connected and no case is run there, and the person is
-  told at once that the service may be open to others. A due check
-  that wasn't made stays due until it passes. Otherwise each client
-  is connected and makes one real call, and the remaining
-  cases are run. One that would change or delete data that isn't its
-  own asks first.
+  there. Its tests cover who gets in. After every deploy an agent
+  checks at the real address that each operation refuses a call with
+  no token and one with a forged token, and that the settings that
+  decide who can get in are those agreed, sign-up included. Nobody
+  signs in by hand for this, and no version waits for the person for
+  it. If a check fails or can't be made, no client is connected and no
+  case is run there, and the person is told at once that the service
+  may be open to others. It stays due until it passes. Otherwise each
+  client is connected and makes one real call, which shows that the
+  person can get in, and the remaining cases are run. One that would
+  change or delete data that isn't its own asks first.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 
 Putting a workflow on its schedule:
