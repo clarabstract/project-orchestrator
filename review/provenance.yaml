@@ -1,0 +1,13 @@
+promises.nothing-built-in:
+  origin: from-solution
+  requirements:
+    - spec-pipeline:requirements.setup.any-computer
+promises.behaviour-goes-to-contract:
+  origin: from-solution
+  requirements:
+    - spec-pipeline:requirements.approve.behaviour-through-contract
+promises.questions-come-together:
+  origin: from-solution
+  requirements:
+    - spec-pipeline:requirements.review.questions-together
+    - spec-pipeline:requirements.review.waits-only-where-needed
