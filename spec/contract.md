@@ -92,7 +92,8 @@ How the work goes:
   coordinator does the same in the project's memory. Notes are read
   only by whoever takes over the same stage, never by a reviewer of
   that work, are never committed, and stay in the folder they were
-  written in.
+  written in. They hold no secret and no text of a test case, and the
+  coordinator's hold nothing that a stage's thread may not see.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
   @spec(partly: "spec-pipeline:requirements.test-cases.hidden-from-builders")
 - `only-coordinates`: it plans, specifies, builds, reviews and tests
@@ -125,9 +126,10 @@ What waits for approval:
 - `build-after-contract`: no build starts before the component's own
   contract, and that of each component it calls, is approved by the
   person or goes ahead by itself. One goes ahead when spec-component's
-  own check says that nothing in it is left for the person or a
-  specialist and its review is finished. The person is then told, and
-  can still object. Each contract counts for itself alone.
+  own check says that nothing rated as worth a look is left for the
+  person, nothing waits for a specialist, and its review is finished.
+  The person is then told, and can still object. Each contract counts
+  for itself alone.
   @spec(partly: "spec-pipeline:requirements.approve.before-next-stage")
   @spec(partly: "spec-pipeline:requirements.review.waits-only-where-needed")
 - `behaviour-goes-to-contract`: a request for behaviour that the
@@ -237,7 +239,8 @@ Reviews:
 - `no-testing-by-hand`: the person is never asked to test by hand what
   a test or a reading of the code can cover. When only a real message
   would show that something works, one is sent from their own account
-  to that same account without asking. Nothing is sent to anyone else.
+  to that same account without asking. It holds no secret, and nothing
+  is sent to anyone else.
   @spec(partly: "spec-pipeline:requirements.review.waits-only-where-needed")
 - `small-problems-in-one-list`: small problems left as they are hold
   nothing up. When a solution is done, or many have built up, the
@@ -372,3 +375,4 @@ What builders are told:
 - `code-names-what-it-serves`: every builder but a skill's is told to
   mark in the code what it carries out: a service, a UI and a workflow
   name the contract's items, a library and a script the requirements.
+  @spec(partly: "spec-pipeline:requirements.contracts.trace-to-requirements")
