@@ -225,6 +225,8 @@ A package-side thread that finds the plan wrong writes a finding in its package'
 
 **It holds back only what it touches.** The planner first says which components that is: those the finding touches, and those that rely on them, directly or through another. Start no new thread of any stage for a component on it, reviews and acceptance included, until the finding is settled. Until you have the list, hold back what the finding names and whatever the component table says relies on that. If the finding names no component, start nothing new at all until the planner has said. A thread already at work on a held-back component finishes its pass and then waits. Everything else carries on.
 
+**A plan change waits for the person only where something in it is rated Look.** The planner says which it is. While one waits, treat what it touches as held back. One that went ahead counts as the plan from then on: tell each thread that starts on what it touches, in a line, which of its items the person hasn't approved yet, so that it keeps those parts easy to change, and keep the list in [your memory file](#keeping-track). If they turn one down later, it's a new revision, and what was built on it is done again.
+
 After the revision:
 
 - The planner logs a miss in the calibration log if the finding traces to an item rated Maybe or Skip, and says which components can start now. It names none while a specialist's requirement still has unchecked cases.

@@ -262,9 +262,12 @@ When something is wrong:
   others carry on. If it names no component, everything new waits
   until the planner has said which it touches.
   @spec(partly: "spec-pipeline:requirements.integrations.wrong-plan-gets-fixed")
-- `starts-from-the-corrected-plan`: once the plan is corrected, what
-  was held back starts in new threads, when each package it concerns
-  has its part of the corrected plan and the planner says that it can
+- `starts-from-the-corrected-plan`: a change to the plan holds work
+  back while something in it that is rated Look waits for the person.
+  Any other goes ahead, and the threads that build on it are told what
+  the person hasn't approved yet. Once the plan is corrected, what was
+  held back starts in new threads, when each package it concerns has
+  its part of the corrected plan and the planner says that it can
   start. When the plan stays as it was, the threads there were go on.
   @spec(partly: "spec-pipeline:requirements.integrations.wrong-plan-gets-fixed")
 - `failed-cases-go-to-the-planner`: a failed test case goes from the
