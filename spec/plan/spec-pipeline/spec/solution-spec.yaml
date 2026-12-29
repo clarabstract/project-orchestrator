@@ -24,6 +24,7 @@ components:
     requirements:
       - requirements.approve.before-next-stage
       - requirements.approve.behaviour-through-contract
+      - requirements.contracts.trace-to-requirements
       - requirements.test-cases.hidden-from-builders
       - requirements.test-cases.person-settles-failures
       - requirements.review.independent-of-author
@@ -69,6 +70,7 @@ connections:
     uses:
       - write or change a contract
       - say which findings go ahead
+      - say whether a contract goes ahead
       - commit review records
     contract-owner: components.spec-component
   orchestrator-runs-spec-reviewer:
