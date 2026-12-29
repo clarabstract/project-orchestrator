@@ -76,7 +76,7 @@ How the work goes:
   not to do what the case says. Every case that uses it is then run
   again, and an earlier pass doesn't count. Only what a model runs, as
   it does a skill, or what no code can judge can come out differently
-  twice: the request or question, the model and the number of tries are
+  twice: the request or question, the model and how many tries are
   then fixed in the code, and the person is told which those are.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
 - `keeps-track`: the project's memory has a file for each solution,
@@ -149,7 +149,10 @@ What is kept apart:
   tool and clients, what a specialist that saw no case decided, the
   person's own message once it is checked for one, and what
   `failure-without-the-case` allows. Each thread is told not to read a
-  plan or a case from anywhere else, a remote copy included. A folder
+  plan or a case from anywhere else, a remote copy included. A plan
+  whose repository is elsewhere, such as on GitHub, is checked out in
+  its own folder among the solutions before anything in it is read,
+  and nowhere else. A folder
   that holds a plan is never specified, built, reviewed, deployed or
   scheduled as a package: the plan has to move out first.
   Each thread checks for one before it reads a folder it works in or
