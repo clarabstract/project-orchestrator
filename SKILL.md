@@ -428,16 +428,17 @@ Every review finds something, and every fix can be reviewed again, so without a 
 
 ### Stepping back
 
-Three rounds that didn't settle a contract or a build mean that something other than the next fix is needed. Find out what, and get it through if that's possible, for less than another round or two would cost.
+Three rounds that didn't settle a contract or a build may be going in a circle, or may be nearly there. Find out which, and get it through if that's possible, for the least it can cost.
 
-The spec or build thread starts one independent subagent for it, on the strongest model available, at high effort, and not the author's model if there's a choice. It gives it the findings of each round, what was done about each, and the items they're on. The thread has a copy of every round's findings file ([spec-reviewer](#spec-reviewer)), and deletes them when the stage is done. The subagent opens other files only where the answer depends on them, and reviews nothing afresh. Its question: why isn't this settling, and what is the cheapest way to finish it well? For example:
+The spec or build thread starts one independent subagent for it, on the strongest model available, at high effort, and not the author's model if there's a choice. It gives it the findings of each round, what was done about each, and the items they're on. The thread has a copy of every round's findings file ([spec-reviewer](#spec-reviewer)), and deletes them when the stage is done. The subagent opens other files only where the answer depends on them, and reviews nothing afresh. Its question: is this going in a circle or only taking a few rounds more, and what is the cheapest way to finish it well? For example:
 
+- It's settling, only slowly: each round found fewer or smaller things, and not the same ones in other words. It says how many more rounds should finish it, three at most, and they go on as before.
 - What's left is small: fix the quick ones, log the rest, and the stage is done.
 - Each fix breaks something else: the design of that part is wrong. It says which other design to use, and that part alone is redone.
 - The reviewer and the author read the contract differently: it says which reading holds, and what wording settles it.
 - The plan or a called contract is wrong: that goes there as a finding, as any other.
 
-The thread does what it says, without asking the person, and reports it in a line or two. One more review follows only if the change calls for it by the rules above, and reads that change alone. There is one such analysis per count, never a second. These limits stay: nothing that touches who can see or do what, or that could lose data, is logged and left, a specialist's or the person's decision isn't overturned, and what is theirs to decide still goes to them.
+The thread does what it says, without asking the person, and reports it in a line or two. Unless it named more rounds, one more review follows only if the change calls for it by the rules above, and reads that change alone. There is one such analysis per count, never a second. These limits stay: nothing that touches who can see or do what, or that could lose data, is logged and left, a specialist's or the person's decision isn't overturned, and what is theirs to decide still goes to them.
 
 **It goes to the person only** when the analysis says that they have to decide something other than [whether something is safe](#keeping-review-from-blocking), or when a problem of `medium` severity or more is still open after its advice was followed, whatever another review would say. Give them the cause, the choices and a recommendation, not the list of findings.
 

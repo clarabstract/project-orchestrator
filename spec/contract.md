@@ -221,13 +221,14 @@ Reviews:
   profile has none or it hands that back, says it may. When a
   contract, a build or a later change to one would need a fourth
   review, an agent that didn't write it, on the strongest model
-  available, first works out why it isn't settling and the cheapest
-  way to finish it. That is done once, without asking the person, who
-  is told. They are asked only when the cause is theirs to decide, or
-  when a problem of medium severity or more is still open after that.
-  Nothing about who can do what, or that could lose data, is left
-  open to get it through. Two reviews side by side in place of one
-  count as one, and one made again doesn't count.
+  available, first works out whether it goes in a circle or needs only
+  a few more, three at most, and the cheapest way to finish it. That
+  is done once, without asking the person, who is told. They are asked
+  only when the cause is theirs to decide, or when a problem of medium
+  severity or more is still open after that. Nothing about who can do
+  what, or that could lose data, is left open to get it through. Two
+  reviews side by side in place of one count as one, and one made
+  again doesn't count.
   @spec(partly: "spec-pipeline:requirements.review.rounds-end")
 - `small-problems-in-one-list`: small problems left as they are hold
   nothing up. When a solution is done, or many have built up, the
