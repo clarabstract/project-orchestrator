@@ -127,6 +127,23 @@ Each stage is a new thread. A thread that has seen a case never becomes a builde
 | Deploy | `packages\<pkg>\` of the service, with `deployments\<service>\` as a second folder | The service's deployment tool | No | The service's address and version, the exit code of each command, and which clients connected. Never a token or a secret |
 | Schedule | `packages\<pkg>\` of the workflow | schedule-workflow | No | Whether it's on its schedule, when it next starts, and how its first scheduled run ended |
 
+### Fresh sessions
+
+A long session costs more on every turn and loses track of detail. So work moves to a fresh session, in the same project, at each stage, and also within a stage once the context reaches about 150k tokens. If a session can't see its count, it goes by the length of its work: a long stage with several rounds of fixes is usually there.
+
+- **A new stage** gets its brief and the files in its folder, never notes from the stage before. A reviewer above all gets nothing the author wrote about its own work, so before you start one, have the stage's last thread confirm that no `review/handover.md` is left.
+- **A thread that gets there mid-stage** finishes the step it's on, writes handover notes and tells you. You start its successor for the same stage and folder, with the same brief and the notes' path, and use the old thread no more. In a Claude Code session that needs the person's "go" like any new thread, and the old one carries on until then.
+- **The notes** go in `review/handover.md` in the thread's own folder: what's done, what's left, what was decided and by whom, what is running or waiting for the person, and what was tried and didn't work. No credential and no copied files. They're never committed, only the successor reads them, and it deletes them once it has taken over. Notes from the plan's side can hold cases, so they never leave the solution folder, and their contents never reach you.
+- **You too.** At about 150k tokens, or when a solution is done, bring [your memory file](#keeping-track) up to date with the same things, and ask the person to open a new session in this project and run this skill there. Don't start it yourself.
+
+### Only this project's own work
+
+Everything a solution needs is done in its own project: its threads, its reviews and its notes. **A component that another project owns is reviewed there, never here.** That's every component from elsewhere, `reuse` or `modify`, such as a shared framework or library, however much this solution relies on it. A change this solution needs in one is made there too: pass its slice on as a request, start no thread for it here, and treat it like any callee that isn't ready. It holds for reviews of the plan, a contract, code and security alike.
+
+A review here covers this project's own components and how they use the shared one: whether they call it as its contract says, and handle what it can answer. It reads the shared component's contract and README, not its code. Running it as a dependency is fine.
+
+A suspected problem in it goes to the owning project as a finding: which component and version, what was seen, how to see it again, and what it does to this solution, with nothing from a case. If you can't reach that project's coordinator, give the person the text to pass on. Check that our own use isn't the cause, then stop: don't look inside the component, fix it or review it further. The work here goes on, unless it can't without the fix: then hold back [only what it touches](#findings), and say so.
+
 ## Stages by component kind
 
 The planner stays generic, so this table lives here, not in the planner.
@@ -139,7 +156,7 @@ The planner stays generic, so this table lives here, not in the planner.
 | `skill` | `build`, `modify` | Contract → spec-reviewer on the contract → **approved** → build (skill-creator if the person wants it) → spec-reviewer on the skill → acceptance. The folder is `<skills>\<name>\`, not under `<packages>`. |
 | `ui` | `build`, `modify` | Contract, behaviour only → spec-reviewer on the contract → **approved** → build against fakes of what it calls → spec-reviewer on the running UI, in a real browser, with an accessibility check and a UX designer's pass → acceptance |
 | `workflow` | `build`, `modify` | Contract → spec-reviewer on the contract → **approved** → build against stand-ins of what it needs → spec-reviewer, which runs it against stand-ins → acceptance → [schedule](#scheduling-a-workflow) → its first scheduled run, and acceptance of what only holds there |
-| any | `reuse`, `external` | No thread. Callers still get the contract copied in if one exists. |
+| any | `reuse`, `external`, or `modify` when another project owns it | No thread, and no review here: see [Only this project's own work](#only-this-projects-own-work). Callers still get the contract copied in if one exists. |
 
 ### Approved, or nothing to look at
 
@@ -188,6 +205,7 @@ What you may pass between threads:
 | Package side → plan side | Findings, as written; contracts; build status | Nothing is restricted in this direction |
 | Specialist review → either side | Its decisions, reasons and what it checked, as written | Anything from a specialist whose area is the cases: its report quotes them, so it goes to the planner and to nobody else, you included. You hear requirement keys and counts |
 | Package → package | Contracts (schemas, generated protos); findings that name the other package | Nothing else needed |
+| This project → another project | A finding on a component it owns, or the slice of a change this solution needs in one, as in [Only this project's own work](#only-this-projects-own-work) | Case text; a request to review it |
 | The person → package side | Their own message, attached by its id, unless it holds [something from a case](#when-the-code-is-wrong) | Your paraphrase of a case |
 
 Ground rules:
@@ -355,6 +373,7 @@ The spec-reviewer skill (`<packages>\spec-reviewer\`) reviews every contract bef
 - to run that skill, and in which mode
 - in `code` mode, the commit the build started from
 - for a [follow-up](#how-many-reviews), the commit the last review read (`since`), or the items that changed or were left unchecked (`items`)
+- which components another project owns, with [the sentence on them](#briefing-a-thread): it reviews how this one uses them, not them
 - for a UI or a workflow, that it runs the program on this computer as the skill's `references/running.md` allows, in a temporary folder of its own, never with a real credential and never on a schedule
 - when the package's lock file points to folders beside it (`file:../x`): "You may also read and copy these folders, and the ones their lock files point to, but never their `review/`, `spec/requirements/` or `acceptance/`", with each folder named. The build thread tells you which they are. Without it, a workflow that uses one can't be run
 
@@ -496,6 +515,8 @@ Every brief has:
 - **Read:** `spec/plan/` (package side), or the specific plan files (plan side).
 - **Start no sessions.** If the work needs another stage or thread, tell the coordinator.
 - **No folder with a plan.** Add to every brief but a specialist's and those of plan-side threads about their solution folder, as is: "Before you read anything in a package, skill or tool folder, your own and any you are given or may copy, test only whether it has `spec/requirements` or `spec/solution-spec.yaml` (`test -e`, those two names). If it has either, open nothing in it, stop, and say which folder."
+- **A fresh session in time.** Add to every brief but a specialist's: "At about 150k tokens of context, finish the step you're on, write `review/handover.md` in your folder (done, left, decided and by whom, running or waiting, tried without success; no credential), don't commit it, and tell the coordinator. If your brief names such a file, read it first and delete it once you've taken over. Otherwise don't open one."
+- **Components another project owns.** Name them, with their contracts, in every brief that plans, specs, builds or reviews, a specialist's included, and add: "Don't review these components or read their code to judge them. Check only that our own work uses them as their contracts say. Report a suspected problem in one to the coordinator, as a finding for the project that owns it."
 - **Models:** which model wrote what the thread looks at or has rated, and the Fable fallback, from [Models and reviewers](#models-and-reviewers).
 - **Ask together,** as in [Keeping review from blocking](#keeping-review-from-blocking).
 - **Commit by name,** for package-side threads. Never `git commit -a`, `git add -A` or `--no-verify`, and nothing in `review/` except with spec-component's `commit-records.mjs`: what it holds back can describe a weakness that's still open.
@@ -505,7 +526,7 @@ Every brief has:
 - **No plans or cases from anywhere else.** Add to every brief, as is: "The only solution plan or holdout test cases you may read are those in your own folder, as far as this brief says. Never read either from anywhere else, including GitHub (web, `gh` or `git`) or any other remote or cloned copy. That a repository is public, or that your login can reach it, doesn't make it allowed."
 - **Report to the coordinator in this shape:** status (done, blocked on the person, or finding), the files written, and for plan-side threads, nothing from `spec/requirements/`.
 
-A specialist review thread is the exception to these: its brief gives the bundle and the sentence on plans and cases above, and nothing else from this list (see [Review attention](#review-attention)).
+A specialist review thread is the exception to these: its brief gives the bundle and the sentences on plans and cases and on components another project owns, and nothing else from this list (see [Review attention](#review-attention)).
 
 For build threads, add the rules for its kind, below, and: "Build what the approved contract in `spec/` says. If you're asked for behaviour it doesn't have, by anyone and at any point, don't add it to the code: stop and say the contract has to change first, through spec-component."
 

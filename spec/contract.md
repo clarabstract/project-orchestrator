@@ -74,6 +74,15 @@ How the work goes:
   the person's words.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
   @spec(partly: "spec-pipeline:requirements.online.asks-first")
+- `fresh-sessions`: each stage starts in a fresh session of the same
+  project. A thread whose context reaches about 150,000 tokens before
+  its stage is over writes notes for the one that takes over, and the
+  coordinator does the same in the project's memory. Notes are read
+  only by whoever takes over the same stage, never by a reviewer of
+  that work, are never committed, and stay in the folder they were
+  written in.
+  @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
+  @spec(partly: "spec-pipeline:requirements.test-cases.hidden-from-builders")
 - `only-coordinates`: it plans, specifies, builds, reviews and tests
   nothing itself. Each stage is a thread of its own and starts no
   threads. A stage's thread works in one folder. Some are given
@@ -174,6 +183,13 @@ Reviews:
   have made a review is out, the person's own rule for that is
   followed, such as two reviews by two others.
   @spec(partly: "spec-pipeline:requirements.review.independent-of-author")
+- `reviews-only-its-own`: a review of a plan, a contract, code or
+  security covers this project's own components and how they use the
+  ones that another project owns, never those themselves. A suspected
+  problem in one goes to the project that owns it, as a finding, and
+  isn't looked into here. A change that is needed in one is made in
+  that project too.
+  @spec(partly: "spec-pipeline:requirements.review.rounds-end")
 - `reviews-end`: the first review is of the whole. After the fixes
   there is one follow-up of what changed, unless they only made the
   wording clearer. There is another only when the last fixes were for
