@@ -238,9 +238,9 @@ Reviews:
   @spec(partly: "spec-pipeline:requirements.review.rounds-end")
 - `no-testing-by-hand`: the person is never asked to test by hand what
   a test or a reading of the code can cover. When only a real message
-  would show that something works, one is sent from their own account
-  to that same account without asking. It holds no secret, and nothing
-  is sent to anyone else.
+  would show that something works, one is sent without asking, between
+  accounts the person has said are their own. It holds no secret, and
+  nothing is sent to anyone else.
   @spec(partly: "spec-pipeline:requirements.review.waits-only-where-needed")
 - `small-problems-in-one-list`: small problems left as they are hold
   nothing up. When a solution is done, or many have built up, the
@@ -250,8 +250,8 @@ Reviews:
   at once. Where their profile says it decides alone, the person is
   only told how many it decided and where the record is, unless it
   hands one back. It never replaces their own decision, and a security
-  change they would notice waits for their yes. They aren't asked
-  whether something is safe, unless their profile leaves that to them.
+  change to what people can do or notice waits for their yes. They
+  aren't asked if it's safe, unless their profile leaves that to them.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `specialist-that-saw-a-case`: nothing is used that a specialist
   whose area isn't the test cases decided in a run in which it saw
