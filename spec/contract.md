@@ -30,6 +30,7 @@ and kept there.
 | `checkouts-root` | For linked repositories | Where a linked repository is cloned | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
 | `deployments-root` | For a service | Where the setup of each service that goes online is kept. Never in a git repository, or inside a plan's folder or a package | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
 | `deploy-credentials` | For a service | How a deployment gets its credentials, never the credentials | @spec(partly: "spec-pipeline:requirements.setup.any-computer") @spec(partly: "spec-pipeline:requirements.online.credentials-unseen") |
+| `tracker` | Yes | Where work that is left is kept, such as the issues of a repository, and where the rules for it are | @spec(partly: "spec-pipeline:requirements.setup.any-computer") |
 
 ## Outputs
 
@@ -87,24 +88,30 @@ How the work goes:
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
   @spec(partly: "spec-pipeline:requirements.online.asks-first")
 - `fresh-sessions`: each stage starts in a fresh session of the same
-  project. A thread whose context reaches about 150,000 tokens before
-  its stage is over writes notes for the one that takes over, and the
-  coordinator does the same in the project's memory. Notes are read
-  only by whoever takes over the same stage, never by a reviewer of
-  that work, are never committed, and stay in the folder they were
-  written in. They hold no secret and no text of a test case, and the
-  coordinator's hold nothing that a stage's thread may not see.
+  project, and so does the rest of a stage once a thread's context
+  reaches about 150,000 tokens. When a session ends, what is left is
+  in the tracker, never in a file of notes: work still to do, ideas
+  the person put off, and the state of a step that is half done. What
+  a review didn't get to is in its findings instead. Nothing in the
+  tracker is a secret, says what a weakness that is still open is, or
+  is about a test case, what came out when one was run included. From
+  the plan's side it says only which stage of which component is left,
+  or an idea put off that says nothing about a test case, and the
+  state of a half-done step stays in the plan's folder. A reviewer
+  isn't given what the author wrote there, and is told not to open it.
+  The coordinator keeps where each component has got to in the
+  project's memory, with nothing that a stage's thread may not see.
   @spec(partly: "spec-pipeline:requirements.integrations.problem-to-working-solution")
   @spec(partly: "spec-pipeline:requirements.test-cases.hidden-from-builders")
 - `only-coordinates`: it plans, specifies, builds, reviews and tests
   nothing itself. Each stage is a thread of its own and starts no
   threads. A stage's thread works in one folder. Some are given
-  others: the reviewer's, a service's setup, a bundle, the folders
-  beside a package that a brief names, or tools, skills and settings
-  that it names. None of these others
-  holds a plan or a test case. The coordinator opens, lists and
-  searches nothing in a plan's folder, and reads no plan or case from
-  anywhere else.
+  others: the reviewer's, a service's setup, a bundle, the other
+  components of a shared review, the folders beside a package that a
+  brief names, or tools, skills and settings that it names. None of
+  these others holds a plan or a test case. The coordinator opens,
+  lists and searches nothing in a plan's folder, and reads no plan or
+  case from anywhere else.
   @spec(partly: "spec-pipeline:requirements.test-cases.hidden-from-builders")
   @spec(partly: "spec-pipeline:requirements.review.independent-of-author")
 - `nothing-built-in`: no path, name of a person or name of a computer
@@ -212,29 +219,32 @@ Reviews:
   @spec(partly: "spec-pipeline:requirements.review.rounds-end")
 - `reviews-end`: the first review is of the whole. After the fixes
   there is one follow-up of what changed, unless they only made the
-  wording clearer. There is another only when the last fixes were for
-  a problem of medium severity or more, or changed what people get,
-  what is stored or who can do what. A review that couldn't check
-  something isn't finished: it is made again once what stopped it is
-  put right, in full when it was a program that couldn't be run. If
-  that can't be put right for now, the stage goes on, the person is
-  told, and the solution isn't done before the check is made. Where
-  nobody finds a safe way to try something, it is still built: the
-  person is told that only real use will show it, isn't asked to
-  accept that, and it holds nothing up. Where the check is about who
-  can do what, or about losing data, the stage goes on only if the
-  security specialist, or the person where their profile has none or
-  it hands that back, says it may. When a contract, a build or a later
-  change to one would need a fourth review, an agent that didn't write
-  it, on the strongest model available, first works out whether it
-  goes in a circle or needs only a few more, three at most, and the
-  cheapest way to finish it. That is done once, without asking the
-  person, who is told. Nothing follows those rounds. They are asked
-  only when the cause is theirs to decide, or when a problem of medium
-  severity or more is still open after that. Nothing about who can do
-  what, or that could lose data, is left open to get it through. Two
-  reviews side by side in place of one count as one, and one made
-  again doesn't count.
+  wording clearer. Small changes made at the same time for one release
+  share one review and one follow-up, unless that would hold up one
+  that is ready. A big or risky one is reviewed alone first, which
+  holds up only others in the same package. There is another only when
+  the last fixes were for a problem of medium severity or more, or
+  changed what people get, what is stored or who can do what. A review
+  that couldn't check something isn't finished: it is made again once
+  what stopped it is put right, in full when it was a program that
+  couldn't be run. If that can't be put right for now, the stage goes
+  on, the person is told, and the solution isn't done before the check
+  is made. Where nobody finds a safe way to try something, it is still
+  built: the person is told that only real use will show it, isn't
+  asked to accept that, and it holds nothing up. Where the check is
+  about who can do what, or about losing data, the stage goes on only
+  if the security specialist, or the person where their profile has
+  none or it hands that back, says it may. When a contract, a build or
+  a later change to one would need a fourth review, an agent that
+  didn't write it, on the strongest model available, first works out
+  whether it goes in a circle or needs only a few more, three at most,
+  and the cheapest way to finish it. That is done once, without asking
+  the person, who is told. Nothing follows those rounds. They are
+  asked only when the cause is theirs to decide, or when a problem of
+  medium severity or more is still open after that. Nothing about who
+  can do what, or that could lose data, is left open to get it
+  through. Two reviews side by side in place of one count as one, and
+  one made again doesn't count.
   @spec(partly: "spec-pipeline:requirements.review.rounds-end")
 - `no-testing-by-hand`: the person is never asked to test by hand what
   a test or a reading of the code can cover. When only a real message
