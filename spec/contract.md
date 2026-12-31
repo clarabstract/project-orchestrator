@@ -247,11 +247,11 @@ Reviews:
   person is offered them in one list, and each only once.
   @spec(partly: "spec-pipeline:requirements.review.rounds-end")
 - `specialist-first`: what the ratings send to a specialist goes to it
-  at once. Where the reviewer's profile says it decides alone, the
-  person isn't asked, and is told in a line how many it decided and
-  where the record is. Nothing it says replaces the person's own
-  decision. The person isn't asked whether something is safe, unless
-  their profile leaves security to them.
+  at once. Where their profile says it decides alone, the person is
+  only told how many it decided and where the record is, unless it
+  hands one back. It never replaces their own decision, and a security
+  change they would notice waits for their yes. They aren't asked
+  whether something is safe, unless their profile leaves that to them.
   @spec(partly: "spec-pipeline:requirements.review.security-goes-to-specialist")
 - `specialist-that-saw-a-case`: nothing is used that a specialist
   whose area isn't the test cases decided in a run in which it saw
