@@ -4,3 +4,6 @@ verdicts:
   - note: promises.same-tests-every-run
     verdict: accept
     verdict-of: uVmK9kw0REdnief1
+  - note: arguments.tracker
+    verdict: accept
+    verdict-of: 5DQzkUZoMVfJxn3s

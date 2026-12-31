@@ -138,9 +138,9 @@ promises.reviewed-by-another:
   date: 2026-12-29
 promises.reviews-end:
   origin: told
-  quote: yes i think rather then a hard limit its better to have you take a step back and analyze (with a high end model) what's happening and act accordingly. The analysis should avoid wasting tokens but also try to get plan through if possible. / yeah option A
-  date: 2026-12-29
-  added: that three more rounds at most follow when it is nearly settled, and that what only real use can show holds nothing up
+  quote: "yes i think rather then a hard limit its better to have you take a step back and analyze (with a high end model) what's happening and act accordingly. The analysis should avoid wasting tokens but also try to get plan through if possible. / yeah option A / on 2026-12-30: Parallel changes going into the same release get one review, if they're small. Big or risky ones are reviewed alone first. After fixes, only the fixes are re-reviewed. The reviewer is still a different model from whoever did the work."
+  date: 2026-12-30
+  added: that three more rounds at most follow when it is nearly settled, that what only real use can show holds nothing up, that a shared review never holds up a change that is ready, and that a big one holds up only others in the same package
   specialist-review:
     specialist: security
     outcome: decided
@@ -263,14 +263,19 @@ promises.code-names-what-it-serves:
   origin: own
   added: what the plan's list of changes asks for libraries, scripts and workflows, said for services and UIs too, as spec-reviewer checks them
 promises.fresh-sessions:
-  origin: own
-  added: "asked for by the person in another chat and passed on by the coordinator on 2026-12-29. Added here: who may read the notes, where they are kept, and that they are never committed"
+  origin: told
+  quote: we now track future work in GH so previous instructions about making sure they get handed off are out of date. They should just make sure everything is in the GH tracker instead
+  date: 2026-12-30
+  added: "passed on by the coordinator from another chat. Added here: that the state of a half-done step goes there too, what an entry never holds, and that a reviewer lists what it didn't get to with its findings and is told not to open the tracker. That each stage, and the rest of a stage at about 150,000 tokens, starts in a fresh session was asked for by the person too, passed on on 2026-12-29, and stays as it was"
   specialist-review:
     specialist: security
     outcome: decided
-    decision: Notes hold no secret and no text of a test case, and the coordinator's hold nothing that a stage's thread may not see
-    why: threads of the same project load the project's memory, so the coordinator's notes reach every stage
-    date: 2026-12-29
+    decision: sound on what may be in the tracker and who may read it; the plan's side may also enter an idea put off that says nothing about a test case
+    why: the tracker is treated as readable by builders, so its safety rests on what an entry may hold, and that carries over the earlier decision on notes in full
+    checked:
+      - spec/contract.md, fresh-sessions
+      - SKILL.md, Fresh sessions, Information rules, Briefing a thread, spec-reviewer and Keeping track
+    date: 2026-12-31
 promises.reviews-only-its-own:
   origin: told
   quote: all good
@@ -300,3 +305,7 @@ finding:planners-reason-goes-into-the-package:
     - SKILL.md, Findings
   date: 2026-12-29
   of: DIJU8jf77Z_I2zX5
+arguments.tracker:
+  origin: built-on
+  on: promises.fresh-sessions
+  added: that the tracker and its rules are a setting like the others, asked for once and kept

@@ -10,6 +10,7 @@
     "arguments.checkouts-root",
     "arguments.deployments-root",
     "arguments.deploy-credentials",
+    "arguments.tracker",
     "outputs.<bundles-root>/<name>/",
     "promises.runs-every-stage",
     "promises.says-when-done",

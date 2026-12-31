@@ -3,7 +3,7 @@
   "reviewer": "clara",
   "skill": "spec-component",
   "scope": "project-orchestrator",
-  "rated": "2026-12-31T08:19:30.756Z",
+  "rated": "2026-12-31T09:39:00.341Z",
   "items": {
     "arguments.request": {
       "factors": {
@@ -403,12 +403,14 @@
       "factors": {
         "decided": {
           "value": "partly",
-          "origin": "own",
-          "why": "Own entry: who reads the notes, where they stay, no committing; security decided what they hold"
+          "origin": "told",
+          "quote": "we now track future work in GH so previous instructions about making sure they get handed off are out of date. They should just make sure everything is in the GH tracker instead",
+          "date": "2026-12-30",
+          "why": "Tracker is quoted and security decided what it holds; half-done steps and the unquoted session restarts go further"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Recorded as asked for by the person; the added parts are cautious"
+          "why": "The session restarts are recorded as asked for, and the other additions follow from using the tracker"
         },
         "impact": {
           "value": "low",
@@ -416,11 +418,11 @@
         },
         "leverage": {
           "value": "high",
-          "why": "How their sessions are run"
+          "why": "How their sessions run and what gets kept for later"
         }
       },
       "specialist": null,
-      "of": "gnTS1Wl9haKZOIcP",
+      "of": "baYnwJuzC8AFxRcw",
       "level": "skip",
       "route": "reviewer",
       "step": 4
@@ -430,9 +432,9 @@
         "decided": {
           "value": "yes",
           "origin": "told",
-          "why": "The reviewer decided the threads and security the other folders",
           "quote": "yes to all (4 is the standard for all other component types i assume?)",
-          "date": "2026-12-29"
+          "date": "2026-12-29",
+          "why": "The reviewer decided the threads and security the other folders"
         },
         "uncertainty": {
           "value": "low",
@@ -448,7 +450,7 @@
         }
       },
       "specialist": null,
-      "of": "ge2BfEvf9DJgBKOz",
+      "of": "VqU6LXYJCT4Eo0nH",
       "level": "skip",
       "route": "reviewer",
       "step": 1
@@ -787,25 +789,25 @@
         "decided": {
           "value": "partly",
           "origin": "told",
-          "why": "The step back is theirs; a cap of three more and going on unproven are added",
-          "quote": "yes i think rather then a hard limit its better to have you take a step back and analyze (with a high end model) what's happening and act accordingly. The analysis should avoid wasting tokens but also try to get plan through if possible. / yeah option A",
-          "date": "2026-12-29"
+          "quote": "yes i think rather then a hard limit its better to have you take a step back and analyze (with a high end model) what's happening and act accordingly. The analysis should avoid wasting tokens but also try to get plan through if possible. / yeah option A / on 2026-12-30: Parallel changes going into the same release get one review, if they're small. Big or risky ones are reviewed alone first. After fixes, only the fixes are re-reviewed. The reviewer is still a different model from whoever did the work.",
+          "date": "2026-12-30",
+          "why": "The step back and batching are theirs; batching exceptions, unmade checks and counting rules are added"
         },
         "uncertainty": {
           "value": "low",
-          "why": "Small additions; security decided the access and data part"
+          "why": "The additions are cautious and fit the other promises; security decided the access and data part"
         },
         "impact": {
           "value": "low",
-          "why": "Counting rules that are easy to change"
+          "why": "Counting and batching rules that are easy to change"
         },
         "leverage": {
           "value": "high",
-          "why": "How their work is reviewed"
+          "why": "How their work is reviewed and what they are told"
         }
       },
       "specialist": null,
-      "of": "bMSEPOfG_o-11Xjj",
+      "of": "6dIdPbRgi4_3rH4P",
       "level": "skip",
       "route": "reviewer",
       "step": 4
@@ -1206,6 +1208,32 @@
       },
       "specialist": null,
       "of": "lu-1Dmwrs3d5ccKF",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "arguments.tracker": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "built-on",
+          "why": "Making the tracker and its rules a setting, asked for once, is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Handled like the other settings"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A setting, easy to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "General architecture"
+        }
+      },
+      "specialist": null,
+      "of": "4cDjQ4nbyW0uyPsg",
       "level": "skip",
       "route": "reviewer",
       "step": 4
