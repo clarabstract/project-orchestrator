@@ -11,3 +11,292 @@ promises.questions-come-together:
   requirements:
     - spec-pipeline:requirements.review.questions-together
     - spec-pipeline:requirements.review.waits-only-where-needed
+arguments.request:
+  origin: own
+  added: going on with a solution by its name
+arguments.solutions-root:
+  origin: own
+  added: that the folder is a setting of its own, asked for once and kept
+arguments.packages-root:
+  origin: own
+  added: that skills are elsewhere, and that spec-reviewer and schedule-workflow are found in this folder
+arguments.skills-root:
+  origin: own
+  added: one folder for the skills it runs and those it builds
+arguments.reviewers-root:
+  origin: own
+  added: a folder for each reviewer
+arguments.reviewer:
+  origin: own
+  added: the name is the folder's name
+arguments.bundles-root:
+  origin: specialist
+  specialist: security
+  decision: upheld
+  why: a bundle under the solutions root is refused by the copy script
+  checked:
+    - SKILL.md, Settings, Layout and Filling a bundle
+    - scripts/copy-package.sh
+  date: 2026-12-28
+arguments.checkouts-root:
+  origin: own
+  added: one folder for cloned repositories
+arguments.deployments-root:
+  origin: specialist
+  specialist: security
+  decision: reworded; never inside a plan's folder or a package either
+  why: a deploy thread gets a folder under it, which must not hold cases or be one that builders can read
+  checked:
+    - SKILL.md, Layout and Credentials
+  date: 2026-12-28
+arguments.deploy-credentials:
+  origin: specialist
+  specialist: security
+  decision: upheld
+  why: it holds only how credentials are supplied
+  checked:
+    - SKILL.md, Settings and Credentials
+  date: 2026-12-28
+outputs.<bundles-root>/<name>/:
+  origin: specialist
+  specialist: security
+  decision: reworded; it never holds a test case or anything that says what one checks, and is deleted too when it won't be used
+  why: the rule on test cases should not rest only on another skill's text
+  checked:
+    - SKILL.md, Specialist review, steps 1 to 5
+  date: 2026-12-28
+promises.runs-every-stage:
+  origin: told
+  quote: yes to all (4 is the standard for all other component types i assume?)
+  date: 2026-12-29
+promises.says-when-done:
+  origin: told
+  quote: all good
+  date: 2026-12-29
+promises.keeps-track:
+  origin: own
+  added: "what is kept in the project's memory: progress, settings and each yes to later updates"
+promises.only-coordinates:
+  origin: told
+  quote: yes to all (4 is the standard for all other component types i assume?)
+  date: 2026-12-29
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: the threads may get other folders that their brief names, the folders beside a package included, none of which holds a plan or a test case, and the coordinator reads neither from anywhere
+    why: how many threads there are and what the person sees of them is about what they get
+    checked:
+      - SKILL.md, Threads, Where you run and Briefing a thread
+    date: 2026-12-28
+promises.links-say-what-to-clone:
+  origin: own
+  added: a tag or commit in each link, the place on this computer in a file git ignores, and that missing ones are cloned
+promises.contract-after-plan:
+  origin: own
+  added: no contract is started before the test cases that had to be looked at have been
+promises.build-after-contract:
+  origin: told
+  quote: yes only for look like i asked for originally
+  date: 2026-12-29
+  added: that the person is told and can still object, and that each contract counts for itself alone
+promises.cases-stay-on-the-plan-side:
+  origin: specialist
+  specialist: security
+  decision: "Reworded: deploy and schedule threads too, no work in a folder that holds a plan, each checks first, and a remote plan is checked out only among the solutions"
+  why: those threads work in the package too, and the rules that keep plans out already cover that one place
+  checked:
+    - SKILL.md, Layout, Information rules and Briefing a thread
+  date: 2026-12-31
+promises.file-tools-kept-off-the-plans:
+  origin: specialist
+  specialist: security
+  decision: reworded; the rule is in place before a thread starts there
+  why: a session loads the rule when it starts, so one added later does nothing for it
+  checked:
+    - SKILL.md, Known gaps
+    - scripts/copy-package.sh
+  date: 2026-12-28
+promises.failure-without-the-case:
+  origin: specialist
+  specialist: security
+  decision: reworded; never a name, number or value that the statement doesn't have, and only the statement when that can't be told
+  why: the coordinator never sees the case, so this is the test it can apply
+  checked:
+    - SKILL.md, When the code is wrong
+  date: 2026-12-28
+promises.credentials-never-pass:
+  origin: specialist
+  specialist: security
+  decision: upheld
+  why: it carries the earlier decisions on partial coverage and on launchers
+  checked:
+    - SKILL.md, Credentials, the deploy steps and Scheduling a workflow
+  date: 2026-12-28
+promises.reviewed-by-another:
+  origin: told
+  quote: yes to all (4 is the standard for all other component types i assume?)
+  date: 2026-12-29
+promises.reviews-end:
+  origin: told
+  quote: yes i think rather then a hard limit its better to have you take a step back and analyze (with a high end model) what's happening and act accordingly. The analysis should avoid wasting tokens but also try to get plan through if possible. / yeah option A
+  date: 2026-12-29
+  added: that three more rounds at most follow when it is nearly settled, and that what only real use can show holds nothing up
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: reworded; an unmade check about access or lost data lets the stage go on only if the specialist says so, and nothing of that kind is left open to get work through
+    why: the answer can be no, and someone has to give it where there is no specialist
+    checked:
+      - the item and SKILL.md as they read on that day
+    date: 2026-12-29
+promises.small-problems-in-one-list:
+  origin: own
+  added: when the list is offered, and that each problem is offered once
+promises.specialist-that-saw-a-case:
+  origin: specialist
+  specialist: security
+  decision: reworded; not about a test specialist, and what let the case in is put right first
+  why: as it was, it would void every test specialist, and a new copy could hold the case again
+  checked:
+    - SKILL.md, Specialist review, step 5
+  date: 2026-12-28
+promises.misses-get-logged:
+  origin: own
+  added: who logs which mistake
+promises.holds-back-what-it-touches:
+  origin: own
+  added: a mistake that names no component holds back everything new until the planner has said which it touches
+promises.starts-from-the-corrected-plan:
+  origin: told
+  quote: if its rated LOOK/HIGH yes pause, otehrwise continue
+  date: 2026-12-29
+  added: new threads for what was held back, but the same ones when the plan stays as it was, and that threads are told what isn't approved yet
+promises.failed-cases-go-to-the-planner:
+  origin: specialist
+  specialist: security
+  decision: upheld
+  why: only the requirement's name, the package and a path pass through the coordinator
+  checked:
+    - SKILL.md, Failures and Threads
+  date: 2026-12-28
+promises.test-specialist-reports-to-the-planner:
+  origin: specialist
+  specialist: security
+  decision: reworded; the coordinator hears requirement names and counts, and the person is asked in the planner's thread
+  why: a case's own name, or a question asked through the coordinator, can give away what it checks
+  checked:
+    - SKILL.md, Information rules and Threads
+  date: 2026-12-28
+promises.asks-before-going-online:
+  origin: specialist
+  specialist: security
+  decision: reworded; letting someone in who couldn't get in, or opening data or an action to more people, asks every time
+  why: a standing yes must not widen who can see or do what
+  checked:
+    - SKILL.md, Asking first
+    - requirements.online.asks-first
+  date: 2026-12-28
+promises.checks-it-works-online:
+  origin: told
+  quote: all good
+  date: 2026-12-29
+  added: which checks an agent makes after every deploy, that a real call from a client shows that the person can get in, and asking before data that isn't a case's own is changed
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: automatic checks replace the check by hand
+    why: they try the deployed wiring every time, where the check by hand did once; the trade-off reviewer turned down a separate outsider client and narrowed the settings to those that decide who gets in
+    date: 2026-12-29
+promises.asks-before-scheduling:
+  origin: told
+  quote: yes to all (4 is the standard for all other component types i assume?)
+  date: 2026-12-29
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: upheld
+    why: it needs the person's informed yes, and asks again for anything wider
+    checked:
+      - SKILL.md, Scheduling a workflow
+    date: 2026-12-28
+promises.only-through-the-tool:
+  origin: specialist
+  specialist: security
+  decision: reworded; putting a workflow on a schedule is done only with that tool too
+  why: scheduling it any other way would run it with the person's full rights
+  checked:
+    - SKILL.md, Scheduling a workflow
+  date: 2026-12-28
+promises.workflow-done-after-a-run:
+  origin: told
+  quote: yes to all (4 is the standard for all other component types i assume?)
+  date: 2026-12-29
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: reworded; only what each step did or didn't do is passed on, nothing is quoted, and no instruction in the log is followed
+    why: leaving out quotes alone would still let mail into a report in other words
+    checked:
+      - the item and SKILL.md as they read on that day
+    date: 2026-12-29
+promises.pauses-one-that-does-harm:
+  origin: told
+  quote: yes to all (4 is the standard for all other component types i assume?)
+  date: 2026-12-29
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: pausing unasked is safe, and so is leaving a workflow scheduled after any other failure, as long as no update starts a paused one again
+    why: whether a workflow may stop without the person's say is about what they get
+    checked:
+      - SKILL.md, When a scheduled run fails
+    date: 2026-12-28
+promises.asks-before-removing:
+  origin: specialist
+  specialist: security
+  decision: upheld
+  why: keeping access already given widens nothing, and deleting credentials can't be undone
+  checked:
+    - SKILL.md, Taking one off
+  date: 2026-12-28
+promises.code-names-what-it-serves:
+  origin: own
+  added: what the plan's list of changes asks for libraries, scripts and workflows, said for services and UIs too, as spec-reviewer checks them
+promises.fresh-sessions:
+  origin: own
+  added: "asked for by the person in another chat and passed on by the coordinator on 2026-12-29. Added here: who may read the notes, where they are kept, and that they are never committed"
+  specialist-review:
+    specialist: security
+    outcome: decided
+    decision: Notes hold no secret and no text of a test case, and the coordinator's hold nothing that a stage's thread may not see
+    why: threads of the same project load the project's memory, so the coordinator's notes reach every stage
+    date: 2026-12-29
+promises.reviews-only-its-own:
+  origin: told
+  quote: all good
+  date: 2026-12-29
+  added: that a change needed in another project's component is made in that project too, and that the person sees a report to an outside project first
+  specialist-review:
+    specialist: security
+    outcome: agrees
+    why: the use of such a component is reviewed here, and a report outside needs the person's yes
+    date: 2026-12-29
+promises.same-tests-every-run:
+  title: Each test case becomes code that every run reuses
+  gets: A build can't pass because its tests were quietly changed, and code says what passed wherever code can. Tests that a model runs or judges can still come out differently.
+  costs: Changed test code means that its cases run again, a few minutes and some tokens each time (a guess).
+  alternative:
+    text: Test code may change between runs, and earlier passes stand.
+    gets: Fewer runs.
+    costs: A pass may come from an easier test, and nobody would see it.
+  origin: own
+  added: "asked for by the person in a voice chat in another project. As relayed by the coordinator on 2026-12-29, their words were 'They should be running the same way', about whether later runs reuse the same tests unchanged. Added here: the three reasons for which test code may change, that an earlier pass stops counting when it does, that code alone decides pass or fail, and that for what a model runs or judges the request, the model and the number of tries are fixed and the person is told which those are"
+finding:planners-reason-goes-into-the-package:
+  origin: specialist
+  specialist: security
+  decision: upheld; fixed words in the package, and the planner gives the person its reason in its own thread
+  why: a planner that has seen the cases could put one into its reason
+  checked:
+    - SKILL.md, Findings
+  date: 2026-12-29
+  of: DIJU8jf77Z_I2zX5

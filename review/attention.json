@@ -1,0 +1,1214 @@
+{
+  "version": 1,
+  "reviewer": "clara",
+  "skill": "spec-component",
+  "scope": "project-orchestrator",
+  "rated": "2026-12-31T08:19:30.756Z",
+  "items": {
+    "arguments.request": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Only going on with a solution by name goes beyond the requirement"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Going on by name is plain"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Easy to change later"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How a person starts it is functionality"
+        }
+      },
+      "specialist": null,
+      "of": "jnCHNeV3ge3lfpz7",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "arguments.solutions-root": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "That it is a setting asked for once is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows from working on any computer"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A setting name, easy to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "General architecture"
+        }
+      },
+      "specialist": null,
+      "of": "V_2QB1d5o4EMfo2V",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "arguments.packages-root": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Where the two tools are found is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the layout the skill uses"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A folder setting that can be split later"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "General architecture"
+        }
+      },
+      "specialist": null,
+      "of": "h_ozLDphC7yR7Brr",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "arguments.skills-root": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "One folder for skills run and built is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the layout in use"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A folder setting, easy to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "General architecture"
+        }
+      },
+      "specialist": null,
+      "of": "f2JcsxF3kPo8cIwo",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "arguments.reviewers-root": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "A folder per reviewer is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "What the rater already expects"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Plumbing with nothing to choose"
+        }
+      },
+      "specialist": null,
+      "of": "ZAJjCaqg0_K0iahS",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "arguments.reviewer": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Name as folder name is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "What the rater already does"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Naming plumbing"
+        }
+      },
+      "specialist": null,
+      "of": "fMvlRruT6_tt--6x",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "arguments.bundles-root": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Keeping copies outside plans and packages is the clear choice"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A copy in the wrong place would undo the separation"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation, which security decides"
+        }
+      },
+      "specialist": null,
+      "of": "yyBQbWubTCUjcMXZ",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "arguments.checkouts-root": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "One folder for clones is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Plain choice"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Easy to change"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Plumbing"
+        }
+      },
+      "specialist": null,
+      "of": "z5oQDyDi-oajkdo_",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "arguments.deployments-root": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Keeping setup and state out of git is the safe choice"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "State committed to a repository is hard to take back"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Protecting deployment state is security’s"
+        }
+      },
+      "specialist": null,
+      "of": "7Lx5oUaQpXUFgF_x",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "arguments.deploy-credentials": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Holds how they are supplied only, as required"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Wrong handling would expose credentials"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Credential handling is security’s"
+        }
+      },
+      "specialist": null,
+      "of": "UwwjNjVGVa0REjrU",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "outputs.<bundles-root>/<name>/": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Contents follow the rater’s rules; deleting is the safer choice"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "What a copy holds decides whether cases can be seen"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation, which security decides"
+        }
+      },
+      "specialist": null,
+      "of": "8z9KTB-9gsmpsnmz",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.runs-every-stage": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "why": "The reviewer said yes to it",
+          "quote": "yes to all (4 is the standard for all other component types i assume?)",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Agrees with the approval and online rules"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "The shape of the whole pipeline"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What a person gets from a run"
+        }
+      },
+      "specialist": null,
+      "of": "6Uo2kAhBhRC7k8w2",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.says-when-done": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "why": "The reviewer said it was good",
+          "quote": "all good",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the requirements and the owed-check rule"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A done condition that is easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What done means to the person"
+        }
+      },
+      "specialist": null,
+      "of": "2XGD0-M5LTxZEx4M",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.same-tests-every-run": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Own entry: their words are only relayed, and the model-judged exception is added"
+        },
+        "uncertainty": {
+          "value": "medium",
+          "why": "No decision on record for when test code may change or which results may differ"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Decides what counts as a pass in every solution"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "Automated testing approach, a specialty"
+        }
+      },
+      "specialist": null,
+      "of": "gcpaXjc9f-72l-xH",
+      "level": "review",
+      "route": "reviewer",
+      "step": 3
+    },
+    "promises.keeps-track": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "What is kept in memory is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the memory file the skill keeps"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Easy to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Affects what carries over between chats"
+        }
+      },
+      "specialist": null,
+      "of": "nWTEpzCkEmTIA5nr",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.fresh-sessions": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Own entry: who reads the notes, where they stay, no committing; security decided what they hold"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Recorded as asked for by the person; the added parts are cautious"
+        },
+        "impact": {
+          "value": "low",
+          "why": "A working practice, easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How their sessions are run"
+        }
+      },
+      "specialist": null,
+      "of": "gnTS1Wl9haKZOIcP",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.only-coordinates": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "why": "The reviewer decided the threads and security the other folders",
+          "quote": "yes to all (4 is the standard for all other component types i assume?)",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches both decisions on record"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Thread and folder separation"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Nothing left open"
+        }
+      },
+      "specialist": null,
+      "of": "ge2BfEvf9DJgBKOz",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.nothing-built-in": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "from-solution",
+          "why": "Says no more than the requirement",
+          "requirements": [
+            "spec-pipeline:requirements.setup.any-computer"
+          ]
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates the requirement"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Settings can be added later"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Nothing left to choose"
+        }
+      },
+      "specialist": null,
+      "of": "APALqRTPmwTj3Trg",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.links-say-what-to-clone": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Tag or commit, ignored local file and cloning are added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Usual mechanism for the requirement"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Link form can be changed by editing files"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "General architecture"
+        }
+      },
+      "specialist": null,
+      "of": "p6YONZ5fwcCPrvtG",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.contract-after-plan": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Waiting for the cases that had to be looked at is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches what the planner calls ready"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Only delays contracts, easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "It makes work wait on the person"
+        }
+      },
+      "specialist": null,
+      "of": "m9Q3pwCKTtRaITYY",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.build-after-contract": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "why": "Waiting for the contracts of called components goes beyond their words",
+          "quote": "yes only for look like i asked for originally",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Callee contracts first is the usual order"
+        },
+        "impact": {
+          "value": "low",
+          "why": "An ordering rule, easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "It makes work wait"
+        }
+      },
+      "specialist": null,
+      "of": "Cu4q_ZBZiv05c9Fv",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.behaviour-goes-to-contract": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "from-solution",
+          "why": "Says nothing a person would notice beyond the requirement",
+          "requirements": [
+            "spec-pipeline:requirements.approve.behaviour-through-contract"
+          ]
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates the requirement with its obvious route"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Routing wording"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Nothing beyond the requirement"
+        }
+      },
+      "specialist": null,
+      "of": "WK_bMrVZzcXAigz-",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.questions-come-together": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "from-solution",
+          "why": "Says no more than the requirements",
+          "requirements": [
+            "spec-pipeline:requirements.review.questions-together",
+            "spec-pipeline:requirements.review.waits-only-where-needed"
+          ]
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Restates them"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Brief wording"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Nothing beyond the requirements"
+        }
+      },
+      "specialist": null,
+      "of": "72sa-EaYsDhrybY2",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.cases-stay-on-the-plan-side": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "date": "2026-12-31",
+          "why": "Reworded: deploy and schedule threads too, no work in a folder that holds a plan, each checks first, and a remote plan is checked out only among the solutions"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Checking it out among the solutions follows the hiding rule"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A case in the wrong folder cannot be taken back"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation, which is for security"
+        }
+      },
+      "specialist": null,
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1,
+      "of": "yLAyQBPJoUln84AU"
+    },
+    "promises.file-tools-kept-off-the-plans": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "A deny rule only tightens access and the person is told"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A missing rule leaves cases readable"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "A file access protection, security’s to decide"
+        }
+      },
+      "specialist": null,
+      "of": "mfx3-BUW5xZA0OIe",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.failure-without-the-case": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security decided what may pass; being asked to reword is what the person meets"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows from what may be passed on"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Wording of a request, easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What happens to the person’s own message"
+        }
+      },
+      "specialist": null,
+      "of": "1njX7502riBV2zJM",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.credentials-never-pass": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Security settled the partial coverage and the program that fills them in"
+        },
+        "impact": {
+          "value": "high",
+          "why": "An exposed credential cannot be taken back"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Credential handling is security’s"
+        }
+      },
+      "specialist": null,
+      "of": "gia3U-hklKrg6mYX",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.reviewed-by-another": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "why": "The reviewer said yes to it",
+          "quote": "yes to all (4 is the standard for all other component types i assume?)",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Their own rule comes first while a model is out"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Sets how much review runs"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How their work is reviewed"
+        }
+      },
+      "specialist": null,
+      "of": "1_lDKCTL80abbJfu",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.reviews-only-its-own": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "why": "Changes being made in the other project and a yes before an outside report are added; security agreed",
+          "quote": "all good",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows from reviewing only there; asking before an outside report is the cautious choice"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A needed change waits on the other project"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How their projects work together and what is sent out"
+        }
+      },
+      "specialist": null,
+      "of": "7nr3F4MB9qhf5OfA",
+      "level": "maybe",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.reviews-end": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "why": "The step back is theirs; a cap of three more and going on unproven are added",
+          "quote": "yes i think rather then a hard limit its better to have you take a step back and analyze (with a high end model) what's happening and act accordingly. The analysis should avoid wasting tokens but also try to get plan through if possible. / yeah option A",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Small additions; security decided the access and data part"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Counting rules that are easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "How their work is reviewed"
+        }
+      },
+      "specialist": null,
+      "of": "bMSEPOfG_o-11Xjj",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.small-problems-in-one-list": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "When the list is offered, and only once, is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "In line with the requirement"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What the person is shown"
+        }
+      },
+      "specialist": null,
+      "of": "fr9CTFEYAKmYUk5N",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.specialist-that-saw-a-case": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Discarding the run is the safe choice"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Only costs a rerun"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation, which security decides"
+        }
+      },
+      "specialist": null,
+      "of": "za5s9T_wjdsRpZGC",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.misses-get-logged": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Who logs which mistake is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the planner and spec skills"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Easy to reassign"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Review and testing approach"
+        }
+      },
+      "specialist": null,
+      "of": "SXdZPej412atSICy",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.holds-back-what-it-touches": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Only the case of no named component is added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Holding until the planner says is the safe reading"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Only a short wait"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Affects how long work waits"
+        }
+      },
+      "specialist": null,
+      "of": "uN6h65zb5ZH-gPHQ",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.starts-from-the-corrected-plan": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "why": "Pausing on Look is theirs; which threads carry on and what they are told is added",
+          "quote": "if its rated LOOK/HIGH yes pause, otehrwise continue",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows their words and the requirement"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Costs a restarted thread at most"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Thread mechanics"
+        }
+      },
+      "specialist": null,
+      "of": "ohFgzg2wmvMdUAvd",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.failed-cases-go-to-the-planner": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security upheld the route; wrong test code as a cause and the rerun go further"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches how the test code rule works"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Which thread fixes test code is easy to change"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "Testing approach"
+        }
+      },
+      "specialist": null,
+      "of": "7JvfZy_rKvJ74bCt",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.test-specialist-reports-to-the-planner": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Its report quotes cases, so only the planner can have it"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A wrong route would leak cases"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Isolation, which security decides"
+        }
+      },
+      "specialist": null,
+      "of": "Tgd4cf0D6QcY4_uE",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.asks-before-going-online": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided what needs a fresh yes; the rest is the requirement"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the requirement and the decision"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A wrong standing yes could change a live service unasked"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Permissions, which security decides"
+        }
+      },
+      "specialist": null,
+      "of": "KjrOCj9gzsv24V9L",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.checks-it-works-online": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "why": "Automatic checks are decided; client calls and asking before real data go further",
+          "quote": "all good",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "The added steps follow the requirement and caution"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Verification steps, easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What counts as working for the person"
+        }
+      },
+      "specialist": null,
+      "of": "7_s6k700eszChdiY",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.asks-before-scheduling": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "why": "The reviewer said yes to it",
+          "quote": "yes to all (4 is the standard for all other component types i assume?)",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Follows the requirement"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Too little told means a yes to more than meant"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What the person is told before agreeing"
+        }
+      },
+      "specialist": null,
+      "of": "MFM-oyKlsSbEZV43",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.only-through-the-tool": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "specialist",
+          "why": "Security decided it"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "One tool for access matches the limited-reach aim"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "Access given another way would escape the limits"
+        },
+        "leverage": {
+          "value": "low",
+          "why": "Access control, which security decides"
+        }
+      },
+      "specialist": null,
+      "of": "A_M3o82hS5NcUCAc",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.workflow-done-after-a-run": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "told",
+          "why": "Their yes and security cover the log and the start; the one-day mark and saying how it is checked go further",
+          "quote": "yes to all (4 is the standard for all other component types i assume?)",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Small additions that match the skill"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Wording that is easy to change"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "What they are told"
+        }
+      },
+      "specialist": null,
+      "of": "kqoMsBg-2LvLU9Rd",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.pauses-one-that-does-harm": {
+      "factors": {
+        "decided": {
+          "value": "yes",
+          "origin": "told",
+          "why": "The reviewer agreed to pausing unasked; security agreed it is safe",
+          "quote": "yes to all (4 is the standard for all other component types i assume?)",
+          "date": "2026-12-29"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Settled by both"
+        },
+        "impact": {
+          "value": "medium",
+          "why": "A harmful workflow left running affects real data"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "It acts without asking them"
+        }
+      },
+      "specialist": null,
+      "of": "aE_b0OQnERmxr19I",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 1
+    },
+    "promises.asks-before-removing": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "specialist",
+          "why": "Security upheld it; that a dropped workflow runs until they say yes is theirs"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Asking before deleting access and credentials is the cautious choice"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Easy to change; re-adding costs typing a credential"
+        },
+        "leverage": {
+          "value": "high",
+          "why": "A dropped workflow keeps running until then"
+        }
+      },
+      "specialist": null,
+      "of": "1FM9eEZPMR3S-wa-",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    },
+    "promises.code-names-what-it-serves": {
+      "factors": {
+        "decided": {
+          "value": "partly",
+          "origin": "own",
+          "why": "Own entry: how each kind marks code, and leaving skill builders out, are added"
+        },
+        "uncertainty": {
+          "value": "low",
+          "why": "Matches the plan’s listed change and the trace requirement"
+        },
+        "impact": {
+          "value": "low",
+          "why": "Markers can be added later"
+        },
+        "leverage": {
+          "value": "medium",
+          "why": "General architecture"
+        }
+      },
+      "specialist": null,
+      "of": "lu-1Dmwrs3d5ccKF",
+      "level": "skip",
+      "route": "reviewer",
+      "step": 4
+    }
+  }
+}
